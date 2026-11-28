@@ -10,6 +10,7 @@ import 'owner_staff_screen.dart';
 import 'studio_form_screen.dart';
 import 'widgets/pick_images.dart';
 import 'widgets/studio_status_badge.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Quản lý 1 studio (phía chủ studio): trạng thái duyệt, ảnh studio, thông tin,
 /// giờ mở cửa / phụ thu, và lối vào Bối cảnh & gói thuê / Nhân sự / Dịch vụ thêm.
@@ -484,11 +485,11 @@ class _ImageGrid extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.network(
+                AppImage(
                   image.url,
+                  thumb: ThumbSize.small,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const ColoredBox(color: AppColors.surfaceMuted),
+                  error: const ColoredBox(color: AppColors.surfaceMuted),
                 ),
                 if (image.isCover)
                   Positioned(

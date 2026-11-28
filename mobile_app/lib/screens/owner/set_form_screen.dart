@@ -7,6 +7,7 @@ import '../../models/owner_studio_model.dart';
 import '../../providers/owner_studios_provider.dart';
 import 'widgets/owner_ui.dart';
 import 'widgets/pick_images.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Form TẠO (initial == null) / SỬA bối cảnh. Lưu xong pop(true).
 class SetFormScreen extends StatefulWidget {
@@ -125,11 +126,11 @@ class _SetFormScreenState extends State<SetFormScreen> {
                       if (_newAvatarPath != null)
                         Image.file(File(_newAvatarPath!), fit: BoxFit.cover)
                       else if (existing.isNotEmpty)
-                        Image.network(
+                        AppImage(
                           existing,
+                          thumb: ThumbSize.medium,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const ColoredBox(color: AppColors.surfaceMuted),
+                          error: const ColoredBox(color: AppColors.surfaceMuted),
                         )
                       else
                         const ColoredBox(color: AppColors.surfacePink),

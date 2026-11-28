@@ -5,6 +5,7 @@ import '../../models/chat_models.dart';
 import '../../providers/chat_provider.dart';
 import 'chat_avatar.dart';
 import 'chat_screen.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Màn "Tin nhắn": các cuộc trò chuyện, mới nhất lên đầu; có tin chưa đọc thì chữ đậm + số đếm.
 /// Dùng chung cho khách (thấy tên studio) và chủ studio (thấy tên khách + studio được hỏi).
@@ -42,7 +43,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         child: Builder(
           builder: (context) {
             if (chat.isLoadingList && items.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
+              return const SkeletonList(thumbSize: 52, circleThumb: true);
             }
             if (items.isEmpty) {
               return _Empty(

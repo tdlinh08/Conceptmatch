@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Ảnh tròn của người / studio trong chat; không có ảnh (hoặc ảnh lỗi) thì hiện chữ cái đầu.
 class ChatAvatar extends StatelessWidget {
@@ -29,12 +30,13 @@ class ChatAvatar extends StatelessWidget {
     );
     if (src == null) return fallback;
     return ClipOval(
-      child: Image.network(
+      child: AppImage(
         src,
+        thumb: ThumbSize.tiny,
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
+        error: fallback,
       ),
     );
   }

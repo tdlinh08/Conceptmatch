@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/studio_model.dart';
 import '../../../providers/favorites_provider.dart';
+import '../../../core/widgets/app_image.dart';
 
 /// Thẻ studio dạng ẢNH LỚN: ảnh tràn thẻ, tên + quận + điểm nằm trên lớp
 /// gradient tối ở đáy ảnh (chữ sáng trên nền tối luôn đọc được, dù ảnh sáng hay tối).
@@ -161,12 +162,12 @@ class _CoverImage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (url == null || url!.isEmpty) return const _ImagePlaceholder();
 
-    return Image.network(
+    return AppImage(
       url!,
+      thumb: ThumbSize.medium,
       fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) =>
-          progress == null ? child : const _ImagePlaceholder(),
-      errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
+      placeholder: const _ImagePlaceholder(),
+      error: const _ImagePlaceholder(),
     );
   }
 }

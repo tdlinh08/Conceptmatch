@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../providers/studios_provider.dart';
 import 'studio_detail_screen.dart';
 import 'widgets/photo_studio_card.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Màn "Tất cả studio" — dùng chung cho "Xem tất cả" và bấm 1 concept ở Home
 /// (vd Vintage -> mở sẵn bộ lọc Vintage). Tìm theo tên, lọc concept, quận, giá, đánh giá.
@@ -263,7 +264,7 @@ class _AllStudiosScreenState extends State<AllStudiosScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     if (provider.isLoading && studios.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonList(thumbSize: 84);
     }
     if (provider.errorMessage != null && studios.isEmpty) {
       return _EmptyState(

@@ -1,57 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Bảng màu Hanoi Photobooth — BẢN SÁNG (chốt 25/10/2026).
+/// Bảng màu Hanoi Photobooth — hướng "ẢNH LÀ CHÍNH" (chốt 26/11/2026).
 ///
-/// Tỉ lệ tương phản ghi trong comment là đo theo WCAG trên nền [background].
-/// Chuẩn tối thiểu cho chữ thường là 4.5 : 1.
+/// Giao diện dùng màu trung tính (trắng ngà, chữ gần đen) để ảnh concept của studio
+/// là thứ nổi bật nhất trên màn hình. Tím mận Night Plum chỉ còn là MÀU NHẤN
+/// (nút chính, nút AI, mục đang chọn).
+///
+/// Giữ nguyên TÊN các hằng số cũ để mọi màn hình tự đổi theo mà không phải sửa.
+/// Tỉ lệ tương phản ghi trong comment đo theo WCAG trên nền [background] (#F7F5F2);
+/// chuẩn tối thiểu cho chữ thường là 4.5 : 1.
 class AppColors {
   AppColors._();
 
   // ---------------------------------------------------------------------------
-  // 1. MÀU THƯƠNG HIỆU (giữ nguyên 3 màu gốc)
+  // 1. MÀU THƯƠNG HIỆU
   // ---------------------------------------------------------------------------
-  static const Color moonPink = Color(0xFFF1D4D9); // chỉ dùng làm nền nhạt / gradient, KHÔNG làm chữ
-  static const Color dustyMauve = Color(0xFFB58FA9); // gradient nút AI, thanh tiến độ
-  static const Color nightPlum = Color(0xFF514254); // nút chính, mục đang chọn
+  static const Color nightPlum = Color(0xFF514254); // màu nhấn duy nhất — 8.6 : 1
+  static const Color moonPink = Color(0xFFEDE4EE); // nền tím rất nhạt (thay hồng cũ)
+  static const Color dustyMauve = Color(0xFF9C8A9F); // thanh tiến độ, viền nhấn nhẹ
 
   // ---------------------------------------------------------------------------
   // 2. NỀN VÀ BỀ MẶT
   // ---------------------------------------------------------------------------
-  static const Color background = Color(0xFFFBF7F8); // nền toàn app (trắng ngà ấm)
-  static const Color surface = Color(0xFFFFFFFF); // thẻ, ô nhập, thanh điều hướng
-  static const Color surfaceMuted = Color(0xFFEFE6EA); // track thanh tiến độ, ảnh chờ tải
-  static const Color surfacePink = Color(0xFFF6E6EA); // thẻ AI, nhãn nền hồng nhạt
+  static const Color background = Color(0xFFF7F5F2); // nền toàn app (trắng ngà, gần Cloud Dancer)
+  static const Color surface = Color(0xFFFFFFFF); // thẻ, ô nhập, bảng trượt
+  static const Color surfaceMuted = Color(0xFFECE8E3); // ảnh chờ tải, track thanh tiến độ
+  static const Color surfacePink = Color(0xFFF2ECF3); // nền nhấn nhạt (thông báo chưa đọc, thẻ AI)
 
-  /// Viền thẻ. Thẻ trắng trên nền trắng ngà chỉ chênh 1.06 : 1,
-  /// nên thẻ BẮT BUỘC có viền này (hoặc bóng nhẹ) để không bị mất.
-  static const Color outline = Color(0x1F514254); // Night Plum, alpha 12%
-  static const Color outlineStrong = Color(0x2E514254); // Night Plum, alpha 18% — chip chưa chọn
+  /// Viền thẻ: thẻ trắng trên nền trắng ngà chênh rất ít nên luôn cần viền mảnh này.
+  static const Color outline = Color(0x1416131A); // chữ gần đen, alpha 8%
+  static const Color outlineStrong = Color(0x2416131A); // alpha 14% — nút viền, chip chưa chọn
 
   // ---------------------------------------------------------------------------
   // 3. CHỮ
   // ---------------------------------------------------------------------------
-  static const Color textTitle = Color(0xFF2A1F2D); // tiêu đề, tên studio, giá — 14.8 : 1
-  static const Color textBody = Color(0xFF6E5D72); // mô tả, địa chỉ — 5.7 : 1
-  static const Color textFaint = Color(0xFF776780); // nhãn nhỏ, gợi ý — 4.9 : 1
-  static const Color textOnImage = Color(0xFFF7F2F6); // chữ đặt trên ảnh (có lớp gradient tối)
+  static const Color textTitle = Color(0xFF16131A); // tiêu đề, tên studio, giá — 16.9 : 1
+  static const Color textBody = Color(0xFF5C5560); // mô tả, địa chỉ — 6.6 : 1
+  static const Color textFaint = Color(0xFF716A74); // nhãn nhỏ, gợi ý — 4.8 : 1
+  static const Color textOnImage = Color(0xFFFFFFFF); // chữ đặt trên ảnh (luôn có lớp gradient tối)
 
   // ---------------------------------------------------------------------------
   // 4. ĐIỂM NHẤN
   // ---------------------------------------------------------------------------
-  static const Color primary = nightPlum; // nền nút chính / chip đang chọn
-  static const Color onPrimary = Color(0xFFFFFFFF); // chữ trên nút chính — 9.3 : 1
-  static const Color accentText = Color(0xFF9A4F71); // chữ nhấn: eyebrow, link, mục nav đang chọn — 5.3 : 1
+  static const Color primary = textTitle; // nút chính: đen tím (giống bản thiết kế)
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color accentText = Color(0xFF6A4E70); // chữ nhấn: link, nhãn, mục đang chọn — 6.6 : 1
 
   // ---------------------------------------------------------------------------
-  // 5. TRẠNG THÁI (bản sáng phải đậm hơn bản tối mới đọc được trên nền trắng)
+  // 5. TRẠNG THÁI
   // ---------------------------------------------------------------------------
-  static const Color statusSuccess = Color(0xFF2F7D45); // 5.1 : 1
-  static const Color statusError = Color(0xFFA94444); // 5.8 : 1
-  static const Color statusWarning = Color(0xFF8A5D0E); // chữ "giờ vàng", cảnh báo — 5.8 : 1
+  static const Color statusSuccess = Color(0xFF2F7D45); // 4.7 : 1
+  static const Color statusError = Color(0xFFA94444); // 5.4 : 1
+  static const Color statusWarning = Color(0xFF8A5D0E); // 5.3 : 1
   static const Color ratingGold = Color(0xFFB57D10); // sao trên nền sáng
   static const Color ratingGoldOnImage = Color(0xFFFFC857); // sao trên ảnh tối
+}
+
+/// Hai họ chữ được ĐÓNG GÓI SẴN trong app (thư mục assets/fonts), không tải qua mạng:
+/// - Lora   (có chân): tiêu đề, lời chào, tên studio — tạo cảm giác thanh lịch.
+/// - Roboto (không chân): nội dung, nút, nhãn, giờ, giá, số liệu — dễ đọc ở cỡ nhỏ.
+/// Cả hai đã được cắt gọn chỉ giữ chữ Latin + tiếng Việt để file nhẹ.
+class AppFonts {
+  AppFonts._();
+
+  static const String serif = 'Lora';
+  static const String sans = 'Roboto';
+
+  /// Tiêu đề có chân. Dùng: `Text('Studio', style: AppFonts.title(22))`.
+  static TextStyle title(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = AppColors.textTitle,
+    bool italic = false,
+  }) =>
+      TextStyle(
+        fontFamily: serif,
+        fontSize: size,
+        fontWeight: weight,
+        fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+        color: color,
+        letterSpacing: -0.2,
+        height: 1.2,
+      );
+
+  /// Nhãn nhỏ in hoa giãn chữ (eyebrow): "LỊCH HẸN SẮP TỚI".
+  static TextStyle eyebrow({Color color = AppColors.textFaint}) => TextStyle(
+        fontFamily: sans,
+        fontSize: 10.5,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 1.6,
+        color: color,
+      );
 }
 
 class AppTheme {
@@ -66,17 +106,34 @@ class AppTheme {
     systemNavigationBarIconBrightness: Brightness.dark,
   );
 
-  static ThemeData get lightTheme {
-    final base = ThemeData.light(useMaterial3: true);
-    final textTheme = GoogleFonts.beVietnamProTextTheme(base.textTheme).apply(
+  /// Roboto cho toàn bộ chữ; riêng nhóm display/headline/titleLarge dùng Lora.
+  static TextTheme _textTheme(TextTheme base) {
+    TextStyle? serif(TextStyle? s, FontWeight w) =>
+        s?.copyWith(fontFamily: AppFonts.serif, fontWeight: w, letterSpacing: -0.2);
+    final t = base.apply(
+      fontFamily: AppFonts.sans,
       bodyColor: AppColors.textTitle,
       displayColor: AppColors.textTitle,
     );
+    return t.copyWith(
+      displayLarge: serif(t.displayLarge, FontWeight.w400),
+      displayMedium: serif(t.displayMedium, FontWeight.w400),
+      displaySmall: serif(t.displaySmall, FontWeight.w400),
+      headlineLarge: serif(t.headlineLarge, FontWeight.w400),
+      headlineMedium: serif(t.headlineMedium, FontWeight.w400),
+      headlineSmall: serif(t.headlineSmall, FontWeight.w400),
+      titleLarge: serif(t.titleLarge, FontWeight.w500),
+    );
+  }
+
+  static ThemeData get lightTheme {
+    final base = ThemeData.light(useMaterial3: true);
+    final textTheme = _textTheme(base.textTheme);
 
     const colorScheme = ColorScheme.light(
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
-      secondary: AppColors.accentText,
+      secondary: AppColors.nightPlum,
       onSecondary: AppColors.onPrimary,
       surface: AppColors.surface,
       onSurface: AppColors.textTitle,
@@ -95,18 +152,19 @@ class AppTheme {
       iconTheme: const IconThemeData(color: AppColors.textTitle),
       dividerColor: AppColors.outline,
 
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         foregroundColor: AppColors.textTitle,
         systemOverlayStyle: systemOverlay,
-        titleTextStyle: GoogleFonts.beVietnamPro(
+        titleTextStyle: TextStyle(
+          fontFamily: AppFonts.serif,
           color: AppColors.textTitle,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
+          fontSize: 21,
+          fontWeight: FontWeight.w500,
+          letterSpacing: -0.2,
         ),
       ),
 
@@ -128,10 +186,14 @@ class AppTheme {
           disabledBackgroundColor: AppColors.surfaceMuted,
           disabledForegroundColor: AppColors.textFaint,
           elevation: 0,
-          minimumSize: const Size(64, 54),
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          shape: const StadiumBorder(), // nút dạng viên thuốc như bản thiết kế
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 15, fontWeight: FontWeight.w700),
+          minimumSize: const Size(64, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
 
@@ -139,46 +201,64 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textTitle,
           side: const BorderSide(color: AppColors.outlineStrong),
-          minimumSize: const Size(64, 54),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          minimumSize: const Size(64, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.accentText,
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
 
-      chipTheme: ChipThemeData(
+      chipTheme: const ChipThemeData(
         backgroundColor: AppColors.surface,
         selectedColor: AppColors.primary,
         disabledColor: AppColors.surfaceMuted,
         checkmarkColor: AppColors.onPrimary,
-        labelStyle: GoogleFonts.beVietnamPro(
-          color: AppColors.textBody,
+        labelStyle: TextStyle(
+          fontFamily: AppFonts.sans,
+          color: AppColors.textTitle,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontFamily: AppFonts.sans,
+          color: AppColors.onPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
-        secondaryLabelStyle: GoogleFonts.beVietnamPro(
-          color: AppColors.onPrimary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        side: const BorderSide(color: AppColors.outlineStrong),
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        side: BorderSide(color: AppColors.outlineStrong),
+        shape: StadiumBorder(),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         showCheckmark: false,
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        hintStyle: GoogleFonts.beVietnamPro(color: AppColors.textFaint, fontSize: 14),
-        labelStyle: GoogleFonts.beVietnamPro(color: AppColors.textBody, fontSize: 14),
+        hintStyle: const TextStyle(
+          fontFamily: AppFonts.sans,
+          color: AppColors.textFaint,
+          fontSize: 14,
+        ),
+        labelStyle: const TextStyle(
+          fontFamily: AppFonts.sans,
+          color: AppColors.textBody,
+          fontSize: 14,
+        ),
         prefixIconColor: AppColors.textFaint,
         suffixIconColor: AppColors.textFaint,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -192,7 +272,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.nightPlum, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -204,25 +284,36 @@ class AppTheme {
         ),
       ),
 
-      // Thanh điều hướng cũ (BottomNavigationBar) — sẽ thay bằng thanh nổi ở bước sau.
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.accentText,
+        selectedItemColor: AppColors.textTitle,
         unselectedItemColor: AppColors.textFaint,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
         showUnselectedLabels: true,
       ),
 
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.textTitle,
-        contentTextStyle: GoogleFonts.beVietnamPro(color: AppColors.onPrimary, fontSize: 14),
+        contentTextStyle: const TextStyle(
+          fontFamily: AppFonts.sans,
+          color: AppColors.onPrimary,
+          fontSize: 14,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
 
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.primary,
+        color: AppColors.nightPlum,
         linearTrackColor: AppColors.surfaceMuted,
       ),
     );

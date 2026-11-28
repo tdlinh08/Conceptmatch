@@ -8,6 +8,7 @@ import '../../providers/bookings_provider.dart';
 import '../studios/studio_detail_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Màn "Chi tiết lịch hẹn": trạng thái, lịch chụp, dịch vụ + thợ phụ trách,
 /// chi tiết thanh toán, liên hệ studio và các thao tác theo trạng thái
@@ -237,10 +238,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 height: 72,
                 child: d.coverImage == null
                     ? const _ThumbPlaceholder()
-                    : Image.network(
+                    : AppImage(
                         d.coverImage!,
+                        thumb: ThumbSize.small,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const _ThumbPlaceholder(),
+                        error: const _ThumbPlaceholder(),
                       ),
               ),
             ),

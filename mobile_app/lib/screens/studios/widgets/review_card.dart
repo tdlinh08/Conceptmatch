@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/review_model.dart';
+import '../../../core/widgets/app_image.dart';
 
 /// Thẻ 1 đánh giá — dùng chung cho màn chi tiết studio và màn "Tất cả đánh giá".
 class ReviewCard extends StatelessWidget {
@@ -35,7 +36,7 @@ class ReviewCard extends StatelessWidget {
                 radius: 18,
                 backgroundColor: AppColors.surfacePink,
                 // Có ảnh đại diện -> hiện ảnh; ảnh lỗi/không có -> chữ cái đầu của tên
-                foregroundImage: avatar != null ? NetworkImage(avatar) : null,
+                foregroundImage: appImageProvider(avatar, thumb: ThumbSize.tiny),
                 onForegroundImageError: avatar != null ? (_, _) {} : null,
                 child: Text(
                   initial,

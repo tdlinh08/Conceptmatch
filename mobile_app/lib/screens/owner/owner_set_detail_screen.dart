@@ -9,6 +9,7 @@ import 'package_form_screen.dart';
 import 'set_form_screen.dart';
 import 'widgets/owner_ui.dart';
 import 'widgets/pick_images.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Quản lý 1 bối cảnh: ảnh đại diện + album, thông tin, ẩn/hiện, các gói thuê.
 class OwnerSetDetailScreen extends StatefulWidget {
@@ -220,10 +221,11 @@ class _OwnerSetDetailScreenState extends State<OwnerSetDetailScreen> {
             aspectRatio: 16 / 10,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: Image.network(
+              child: AppImage(
                 set.avatarUrl,
+                thumb: ThumbSize.large,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const ColoredBox(
+                error: const ColoredBox(
                   color: AppColors.surfacePink,
                   child: Center(
                     child: Text(
@@ -311,11 +313,11 @@ class _OwnerSetDetailScreenState extends State<OwnerSetDetailScreen> {
               onTap: _busy ? null : () => _albumImageActions(image, gallery, i),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.network(
+                child: AppImage(
                   image.url,
+                  thumb: ThumbSize.small,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const ColoredBox(color: AppColors.surfaceMuted),
+                  error: const ColoredBox(color: AppColors.surfaceMuted),
                 ),
               ),
             );

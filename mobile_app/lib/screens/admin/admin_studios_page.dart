@@ -10,6 +10,7 @@ import '../../providers/owner_studios_provider.dart' show OwnerActionException;
 import '../owner/widgets/studio_status_badge.dart';
 import 'admin_studio_detail_screen.dart';
 import 'admin_ui.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Trang STUDIO: 3 nhóm Chờ duyệt / Đang hoạt động / Bị từ chối, tìm theo tên, quận, chủ studio.
 class AdminStudiosPage extends StatefulWidget {
@@ -206,11 +207,11 @@ class _StudioRow extends StatelessWidget {
                         color: AppColors.surfacePink,
                         child: Icon(Icons.storefront_outlined, color: AppColors.accentText),
                       )
-                    : Image.network(
+                    : AppImage(
                         r.coverImage!,
+                        thumb: ThumbSize.small,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const ColoredBox(color: AppColors.surfaceMuted),
+                        error: const ColoredBox(color: AppColors.surfaceMuted),
                       ),
               ),
             ),

@@ -4,6 +4,7 @@ import '../../models/studio_detail_model.dart';
 import '../bookings/booking_screen.dart';
 import 'widgets/package_card.dart';
 import 'widgets/photo_viewer.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Chi tiết 1 bối cảnh (set): album ảnh, mô tả, sức chứa, các gói thuê
 /// và nút đặt lịch với bối cảnh này được chọn sẵn.
@@ -154,12 +155,12 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
               onPageChanged: (i) => setState(() => _imageIndex = i),
               itemBuilder: (context, i) => GestureDetector(
                 onTap: () => PhotoViewerScreen.open(context, gallery, index: i, title: _set.name),
-                child: Image.network(
+                child: AppImage(
                   gallery[i],
+                  thumb: ThumbSize.full,
                   fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) =>
-                      progress == null ? child : const _Placeholder(),
-                  errorBuilder: (context, error, stackTrace) => const _Placeholder(),
+                  placeholder: const _Placeholder(),
+                  error: const _Placeholder(),
                 ),
               ),
             ),
@@ -238,10 +239,11 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
         onTap: () => PhotoViewerScreen.open(context, gallery, index: i, title: _set.name),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.network(
+          child: AppImage(
             gallery[i],
+            thumb: ThumbSize.small,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const _Placeholder(),
+            error: const _Placeholder(),
           ),
         ),
       ),

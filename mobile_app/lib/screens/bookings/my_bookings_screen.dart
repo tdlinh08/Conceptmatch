@@ -7,6 +7,8 @@ import '../../providers/bookings_provider.dart';
 import 'booking_detail_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
+import '../../core/widgets/app_image.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Tab "Lịch hẹn": các đơn của người dùng, chia 3 nhóm Sắp tới / Đã qua / Đã huỷ.
 class MyBookingsScreen extends StatefulWidget {
@@ -165,7 +167,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               if (provider.isLoadingMine && all.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
+                  child: SkeletonList(count: 4),
                 )
               else if (provider.mineError != null && all.isEmpty)
                 SliverFillRemaining(
@@ -458,10 +460,11 @@ class _Thumb extends StatelessWidget {
         height: 72,
         child: url == null || url!.isEmpty
             ? placeholder
-            : Image.network(
+            : AppImage(
                 url!,
+                thumb: ThumbSize.small,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => placeholder,
+                error: placeholder,
               ),
       ),
     );

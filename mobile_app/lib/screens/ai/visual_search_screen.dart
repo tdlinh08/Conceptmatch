@@ -13,6 +13,7 @@ import '../../providers/studios_provider.dart';
 import '../studios/all_studios_screen.dart';
 import '../studios/set_detail_screen.dart';
 import '../studios/studio_detail_screen.dart';
+import '../../core/widgets/app_image.dart';
 
 /// TÌM BỐI CẢNH BẰNG HÌNH ẢNH (AI Visual Search — lõi của đề tài).
 /// Người dùng chụp / chọn 1 ảnh concept (moodboard, ảnh mẫu trên mạng...) -> backend gửi sang
@@ -352,11 +353,11 @@ class _MatchCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
+                  AppImage(
                     m.imageUrl,
+                    thumb: ThumbSize.medium,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(color: AppColors.surfacePink),
+                    error: const ColoredBox(color: AppColors.surfacePink),
                   ),
                   Positioned(
                     left: 8,

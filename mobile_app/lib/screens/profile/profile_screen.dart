@@ -9,6 +9,7 @@ import '../../providers/favorites_provider.dart';
 import '../../providers/owner_studios_provider.dart';
 import '../../providers/owner_bookings_provider.dart';
 import 'profile_edit_sheets.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Tab "Cá nhân": thông tin tài khoản, số liệu nhanh, chỉnh sửa hồ sơ, đăng xuất.
 class ProfileScreen extends StatefulWidget {
@@ -320,10 +321,11 @@ class _Avatar extends StatelessWidget {
                   height: 68,
                   child: imageUrl == null
                       ? initialCircle
-                      : Image.network(
+                      : AppImage(
                           imageUrl!,
+                          thumb: ThumbSize.tiny,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => initialCircle,
+                          error: initialCircle,
                         ),
                 ),
               ),

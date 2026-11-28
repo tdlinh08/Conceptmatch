@@ -20,6 +20,7 @@ import '../map/studio_mini_map.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../chat/chat_screen.dart';
+import '../../core/widgets/app_image.dart';
 
 class StudioDetailScreen extends StatefulWidget {
   final String studioId;
@@ -278,12 +279,12 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                   index: index,
                   title: detail.name,
                 ),
-                child: Image.network(
+                child: AppImage(
                   detail.images[index].url,
+                  thumb: ThumbSize.full,
                   fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) =>
-                      progress == null ? child : const _HeroPlaceholder(),
-                  errorBuilder: (context, error, stackTrace) => const _HeroPlaceholder(),
+                  placeholder: const _HeroPlaceholder(),
+                  error: const _HeroPlaceholder(),
                 ),
               ),
             ),
@@ -935,12 +936,12 @@ class _SetCard extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: SizedBox.expand(
-                    child: Image.network(
+                    child: AppImage(
                       set.avatarUrl,
+                      thumb: ThumbSize.medium,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const _SetPlaceholder(),
-                      loadingBuilder: (context, child, progress) =>
-                          progress == null ? child : const _SetPlaceholder(),
+                      error: const _SetPlaceholder(),
+                      placeholder: const _SetPlaceholder(),
                     ),
                   ),
                 ),

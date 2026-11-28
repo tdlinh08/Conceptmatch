@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_image.dart';
 
 /// Xem ảnh toàn màn hình: vuốt ngang để chuyển ảnh, chụm 2 ngón để phóng to.
 class PhotoViewerScreen extends StatefulWidget {
@@ -63,15 +64,13 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
               minScale: 1,
               maxScale: 4,
               child: Center(
-                child: Image.network(
+                child: AppImage(
                   widget.urls[i],
                   fit: BoxFit.contain,
-                  loadingBuilder: (context, child, progress) => progress == null
-                      ? child
-                      : const Center(
-                          child: CircularProgressIndicator(color: Colors.white70),
-                        ),
-                  errorBuilder: (context, error, stackTrace) => const Icon(
+                  placeholder: const Center(
+                    child: CircularProgressIndicator(color: Colors.white70),
+                  ),
+                  error: const Icon(
                     Icons.broken_image_outlined,
                     size: 48,
                     color: Colors.white54,

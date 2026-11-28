@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../ai/visual_search_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/studio_model.dart';
@@ -13,6 +12,7 @@ import '../../providers/studios_provider.dart';
 import '../studios/all_studios_screen.dart';
 import '../studios/studio_detail_screen.dart';
 import '../studios/widgets/photo_studio_card.dart';
+import '../../core/widgets/skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -322,7 +322,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       minimumSize: const Size(0, 42),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       // Phải ghi rõ font: textStyle ở đây THAY HẲN (không gộp) textStyle của theme.
-                      textStyle: GoogleFonts.beVietnamPro(fontSize: 13, fontWeight: FontWeight.w600),
+                      textStyle: const TextStyle(
+                        fontFamily: AppFonts.sans,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -746,20 +750,16 @@ class _SkeletonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: cardHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: 3,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
-        itemBuilder: (_, _) => Container(
-          width: cardWidth,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(24),
-          ),
+    return Shimmer(
+      child: SizedBox(
+        height: cardHeight,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: 3,
+          separatorBuilder: (_, _) => const SizedBox(width: 14),
+          itemBuilder: (_, _) => SkeletonBox(width: cardWidth, radius: 24),
         ),
       ),
     );

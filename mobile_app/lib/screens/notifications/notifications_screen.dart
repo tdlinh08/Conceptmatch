@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/notification_model.dart';
 import '../../providers/notifications_provider.dart';
 import '../bookings/booking_detail_screen.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Màn "Thông báo": mới nhất lên đầu, chưa đọc có nền hồng + chấm.
 /// Bấm thông báo về đơn đặt -> đánh dấu đã đọc + mở "Chi tiết lịch hẹn".
@@ -62,7 +63,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Builder(
           builder: (context) {
             if (provider.isLoading && items.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
+              return const SkeletonList(thumbSize: 40, circleThumb: true);
             }
             if (items.isEmpty) {
               return _Empty(

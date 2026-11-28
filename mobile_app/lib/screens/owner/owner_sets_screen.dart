@@ -7,6 +7,7 @@ import '../../providers/owner_studios_provider.dart';
 import 'owner_set_detail_screen.dart';
 import 'set_form_screen.dart';
 import 'widgets/owner_ui.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Danh sách bối cảnh của 1 studio (gồm cả bối cảnh đang ẩn).
 class OwnerSetsScreen extends StatefulWidget {
@@ -140,10 +141,11 @@ class _SetTile extends StatelessWidget {
                   child: SizedBox(
                     width: 84,
                     height: 84,
-                    child: Image.network(
+                    child: AppImage(
                       set.avatarUrl,
+                      thumb: ThumbSize.small,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const ColoredBox(
+                      error: const ColoredBox(
                         color: AppColors.surfacePink,
                         child: Icon(Icons.photo_camera_outlined, color: AppColors.accentText),
                       ),

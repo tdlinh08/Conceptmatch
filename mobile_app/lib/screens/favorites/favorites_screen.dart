@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../providers/favorites_provider.dart';
 import '../studios/widgets/photo_studio_card.dart';
 import '../studios/studio_detail_screen.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Tab "Đã lưu": lưới 2 cột các studio người dùng đã bấm tim.
 class FavoritesScreen extends StatefulWidget {
@@ -74,7 +75,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               if (provider.isLoading && studios.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
+                  child: SkeletonList(count: 4, thumbSize: 84),
                 )
               else if (provider.errorMessage != null && studios.isEmpty)
                 SliverFillRemaining(

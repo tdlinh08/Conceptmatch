@@ -12,6 +12,7 @@ import '../owner/widgets/studio_status_badge.dart';
 import '../studios/widgets/photo_viewer.dart';
 import 'admin_bookings_page.dart';
 import 'admin_ui.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Hồ sơ 1 studio để admin xem xét: ảnh, thông tin, vị trí, bối cảnh + gói, nhân sự, dịch vụ.
 /// Chờ duyệt -> Duyệt / Từ chối; Đang hoạt động -> Gỡ khỏi sàn. pop(true) nếu có thay đổi.
@@ -402,11 +403,11 @@ class _Thumbs extends StatelessWidget {
               child: SizedBox(
                 width: size,
                 height: size,
-                child: Image.network(
+                child: AppImage(
                   urls[i],
+                  thumb: ThumbSize.small,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const ColoredBox(color: AppColors.surfaceMuted),
+                  error: const ColoredBox(color: AppColors.surfaceMuted),
                 ),
               ),
             ),

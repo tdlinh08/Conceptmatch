@@ -6,6 +6,7 @@ import '../../providers/owner_studios_provider.dart';
 import 'owner_studio_detail_screen.dart';
 import 'studio_form_screen.dart';
 import 'widgets/studio_status_badge.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Tab "Studio" của chủ studio: danh sách studio của tôi (mọi trạng thái) + tạo mới.
 class MyStudiosScreen extends StatelessWidget {
@@ -119,10 +120,11 @@ class _StudioTile extends StatelessWidget {
               aspectRatio: 16 / 7,
               child: s.coverImage == null
                   ? const _CoverPlaceholder()
-                  : Image.network(
+                  : AppImage(
                       s.coverImage!,
+                      thumb: ThumbSize.large,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const _CoverPlaceholder(),
+                      error: const _CoverPlaceholder(),
                     ),
             ),
             Padding(

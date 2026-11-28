@@ -10,6 +10,7 @@ import '../owner/widgets/studio_status_badge.dart';
 import 'admin_bookings_page.dart';
 import 'admin_studio_detail_screen.dart';
 import 'admin_ui.dart';
+import '../../core/widgets/app_image.dart';
 
 /// Hồ sơ 1 tài khoản: thông tin, số liệu đặt lịch, đơn gần đây, đánh giá đã viết,
 /// studio sở hữu (chủ studio), lịch sử khoá / mở khoá; khoá / mở khoá ngay tại đây.
@@ -157,7 +158,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
                         CircleAvatar(
                           radius: 30,
                           backgroundColor: AppColors.surfacePink,
-                          foregroundImage: d.avatarUrl != null ? NetworkImage(d.avatarUrl!) : null,
+                          foregroundImage: appImageProvider(d.avatarUrl, thumb: ThumbSize.tiny),
                           child: Text(
                             u.fullName.trim().isEmpty ? '?' : u.fullName.trim().split(' ').last[0].toUpperCase(),
                             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.accentText),
