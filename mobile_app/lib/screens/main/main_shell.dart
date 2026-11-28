@@ -85,11 +85,11 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// Thanh điều hướng nổi dạng viên thuốc + nút AI tròn ở giữa.
+/// Thanh điều hướng nổi kiểu kính mờ (Liquid Glass) — thiết kế 26/11/2026.
 ///
-/// Cả khối cao [_slotHeight]: thanh 68px nằm ở đáy, nút AI nhô lên [_aiRise]px
-/// phía trên thanh. Nút AI vẫn nằm TRONG khung của widget (không tràn ra ngoài), nhờ vậy
-/// bấm vào nửa trên của nút vẫn nhận được.
+/// - Nền trong suốt + làm mờ phần nội dung cuộn phía sau (BackdropFilter).
+/// - 4 mục có nhãn chữ; mục đang chọn có nền sáng dạng viên thuốc.
+/// - Nút AI tròn màu tím mận nằm NGAY GIỮA thanh, không nhô lên.
 class _FloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabSelected;
@@ -101,94 +101,72 @@ class _FloatingNavBar extends StatelessWidget {
     required this.onAiPressed,
   });
 
-  static const double _barHeight = 68;
+  static const double _barHeight = 58; // thấp hơn bản đầu (68) cho gọn
   static const double _bottomGap = 12;
-  static const double _aiSize = 66; // gồm cả vòng viền 4px màu nền
-  static const double _aiRise = 10; // phần nút AI nhô lên khỏi mép trên của thanh
-  static const double _slotHeight = _barHeight + _bottomGap + _aiRise;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(_barHeight / 2);
     return SafeArea(
       top: false,
-      child: SizedBox(
-        height: _slotHeight,
-        child: Stack(
-          alignment: Alignment.bottomCenter,
-          children: [
-            // ---- Thanh viên thuốc ----
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: _bottomGap,
-              child: DecoratedBox(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, _bottomGap),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: const [
+              BoxShadow(color: Color(0x33000000), blurRadius: 30, offset: Offset(0, 12)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: Container(
+                height: _barHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(_barHeight / 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.nightPlum.withValues(alpha: 0.14),
-                      blurRadius: 32,
-                      offset: const Offset(0, 12),
+                  // Trong suốt: chỉ phủ 45% màu nền để thấy ảnh chạy phía sau
+                  color: AppColors.surface.withValues(alpha: 0.45),
+                  borderRadius: radius,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
+                ),
+                child: Row(
+                  children: [
+                    _NavItem(
+                      label: 'Khám phá',
+                      icon: Icons.home_outlined,
+                      selectedIcon: Icons.home_rounded,
+                      selected: currentIndex == 0,
+                      onTap: () => onTabSelected(0),
+                    ),
+                    _NavItem(
+                      label: 'Đã lưu',
+                      icon: Icons.favorite_border_rounded,
+                      selectedIcon: Icons.favorite_rounded,
+                      selected: currentIndex == 1,
+                      onTap: () => onTabSelected(1),
+                    ),
+                    _AiButton(onPressed: onAiPressed),
+                    _NavItem(
+                      label: 'Lịch hẹn',
+                      icon: Icons.calendar_today_outlined,
+                      selectedIcon: Icons.calendar_today_rounded,
+                      selected: currentIndex == 2,
+                      onTap: () => onTabSelected(2),
+                    ),
+                    _NavItem(
+                      label: 'Cá nhân',
+                      icon: Icons.person_outline_rounded,
+                      selectedIcon: Icons.person_rounded,
+                      selected: currentIndex == 3,
+                      onTap: () => onTabSelected(3),
                     ),
                   ],
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(_barHeight / 2),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(
-                      height: _barHeight,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(_barHeight / 2),
-                        border: Border.all(color: AppColors.outline),
-                      ),
-                      child: Row(
-                        children: [
-                          _NavItem(
-                            label: 'Khám phá',
-                            icon: Icons.explore_outlined,
-                            selectedIcon: Icons.explore,
-                            selected: currentIndex == 0,
-                            onTap: () => onTabSelected(0),
-                          ),
-                          _NavItem(
-                            label: 'Đã lưu',
-                            icon: Icons.favorite_border,
-                            selectedIcon: Icons.favorite,
-                            selected: currentIndex == 1,
-                            onTap: () => onTabSelected(1),
-                          ),
-                          const SizedBox(width: _aiSize), // chừa chỗ cho nút AI
-                          _NavItem(
-                            label: 'Lịch hẹn',
-                            icon: Icons.calendar_month_outlined,
-                            selectedIcon: Icons.calendar_month,
-                            selected: currentIndex == 2,
-                            onTap: () => onTabSelected(2),
-                          ),
-                          _NavItem(
-                            label: 'Cá nhân',
-                            icon: Icons.person_outline,
-                            selectedIcon: Icons.person,
-                            selected: currentIndex == 3,
-                            onTap: () => onTabSelected(3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ),
-
-            // ---- Nút AI tròn nổi ở giữa ----
-            Positioned(
-              top: 0,
-              child: _AiButton(size: _aiSize, onPressed: onAiPressed),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -212,7 +190,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.accentText : AppColors.textFaint;
+    final color = selected ? AppColors.textTitle : AppColors.textFaint;
 
     return Expanded(
       child: Semantics(
@@ -222,20 +200,31 @@ class _NavItem extends StatelessWidget {
         excludeSemantics: true,
         child: InkResponse(
           onTap: onTap,
-          radius: 32,
+          radius: 30,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(selected ? selectedIcon : icon, size: 22, color: color),
-              const SizedBox(height: 4),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                width: 42,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white.withValues(alpha: 0.85) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(selected ? selectedIcon : icon, size: 20, color: color),
+              ),
+              const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10,
+                  height: 1.2,
                   color: color,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
             ],
@@ -246,53 +235,31 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// Nút AI: chỗ DUY NHẤT trong app dùng gradient Moon Pink → Dusty Mauve.
+/// Nút AI tròn màu tím mận nằm giữa thanh (tìm studio bằng hình ảnh).
 class _AiButton extends StatelessWidget {
-  final double size;
   final VoidCallback onPressed;
 
-  const _AiButton({required this.size, required this.onPressed});
+  const _AiButton({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Tìm studio bằng hình ảnh',
-      excludeSemantics: true,
-      child: Container(
-        width: size,
-        height: size,
-        padding: const EdgeInsets.all(2), // vòng viền màu nền tách nút khỏi thanh
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.dustyMauve.withValues(alpha: 0.35),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Semantics(
+        button: true,
+        label: 'Tìm studio bằng hình ảnh',
+        excludeSemantics: true,
         child: Material(
-          color: Colors.transparent,
+          color: AppColors.nightPlum,
           shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.moonPink, AppColors.dustyMauve],
-              ),
-            ),
-            child: InkWell(
-              onTap: onPressed,
-              customBorder: const CircleBorder(),
-              child: const Center(
-                child: Icon(Icons.auto_awesome, size: 28, color: AppColors.textTitle),
-              ),
+          elevation: 0,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: const SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(Icons.auto_awesome, size: 20, color: Colors.white),
             ),
           ),
         ),

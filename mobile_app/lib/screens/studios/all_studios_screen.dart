@@ -17,12 +17,14 @@ class AllStudiosScreen extends StatefulWidget {
   final String? initialStyleTag;
   final String? initialKeyword;
   final bool openFilterOnStart; // nút bộ lọc ở Home -> mở luôn bảng lọc
+  final bool nearMeOnStart; // nút "Gần tôi" ở Home -> lấy vị trí, xếp studio gần nhất lên đầu
 
   const AllStudiosScreen({
     super.key,
     this.initialStyleTag,
     this.initialKeyword,
     this.openFilterOnStart = false,
+    this.nearMeOnStart = false,
   });
 
   @override
@@ -46,15 +48,32 @@ class _AllStudiosScreenState extends State<AllStudiosScreen> {
     _searchController = TextEditingController(text: widget.initialKeyword ?? '');
     _scrollController.addListener(_onScroll);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       setState(() => _started = true);
-      _provider.applyFilter(StudioFilter(
+      final base = StudioFilter(
         keyword: widget.initialKeyword?.trim() ?? '',
         styleTag: widget.initialStyleTag,
-      ));
+      );
+      final filter = widget.nearMeOnStart ? await _nearMeFilter(base) : base;
+      if (!mounted) return;
+      _provider.applyFilter(filter);
       if (_provider.styleTags.isEmpty) _provider.fetchStyleTags();
       if (widget.openFilterOnStart) _openFilterSheet();
     });
+  }
+
+  /// "Gần tôi" từ trang chủ: lấy vị trí điện thoại rồi sắp xếp theo khoảng cách.
+  /// Không lấy được vị trí (tắt GPS / từ chối quyền) -> báo lý do, dùng bộ lọc thường.
+  Future<StudioFilter> _nearMeFilter(StudioFilter base) async {
+    try {
+      final me = await LocationService.current();
+      return base.copyWith(sort: 'distance', location: () => (me.latitude, me.longitude));
+    } on LocationException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      return base;
+    }
   }
 
   @override
