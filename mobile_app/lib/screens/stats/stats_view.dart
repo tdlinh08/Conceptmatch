@@ -49,6 +49,7 @@ class _StatsViewState extends State<StatsView> {
     'rejected': 'Studio từ chối',
     'cancelled': 'Khách huỷ',
     'no_show': 'Khách không đến',
+    'expired': 'Hết hạn xác nhận',
   };
 
   String get _periodText => switch (widget.report.range) {

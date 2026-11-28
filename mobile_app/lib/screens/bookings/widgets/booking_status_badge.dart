@@ -10,8 +10,10 @@ import '../../../core/theme/app_theme.dart';
       'cancelled' => ('Đã huỷ', AppColors.textFaint),
       'rejected' => ('Bị từ chối', AppColors.statusError),
       'no_show' => ('Vắng mặt', AppColors.statusError),
-      // Hai nhãn chỉ có ở app (đơn còn hiệu lực nhưng đã qua giờ):
-      'expired' => ('Quá hạn', AppColors.textFaint), // studio chưa xác nhận
+      // 'expired': trạng thái thật trong DB (hệ thống tự huỷ đơn chờ quá hạn, 28/11/2026),
+      // đồng thời là nhãn app hiện cho đơn chờ đã qua giờ mà job chưa kịp chạy.
+      'expired' => ('Hết hạn', AppColors.textFaint),
+      // Nhãn chỉ có ở app (đơn đã xác nhận nhưng quá giờ kết thúc):
       'awaiting_update' => ('Chờ studio cập nhật', AppColors.statusWarning),
       _ => (status, AppColors.textBody),
     };

@@ -255,6 +255,8 @@ model Booking {
   status         BookingStatus @default(pending)
   special_note   String?
   cancel_reason  String?
+  // Thời điểm đã gửi thông báo nhắc lịch (null = chưa nhắc) -> mỗi đơn chỉ nhắc 1 lần
+  reminder_sent_at DateTime?
   created_at     DateTime      @default(now())
   updated_at     DateTime      @updatedAt
 
@@ -269,6 +271,8 @@ model Booking {
   @@index([studio_id])
   // Index phục vụ truy vấn chống double-booking (SELECT FOR UPDATE theo set_id + khoảng thời gian)
   @@index([set_id, start_time, end_time])
+  // Phục vụ job định kỳ: tìm đơn chờ quá hạn / đơn cần nhắc lịch
+  @@index([status, start_time])
   @@map("bookings")
 }
 
@@ -422,6 +426,7 @@ enum BookingStatus {
   cancelled   // Khách hàng tự huỷ (qua DELETE /bookings/:id)
   rejected    // Studio Owner từ chối (qua PATCH /bookings/:id/status)
   no_show
+  expired     // Studio không xác nhận kịp -> hệ thống tự huỷ (28/11/2026)
 }
 
 enum NotificationType {
@@ -434,6 +439,8 @@ enum NotificationType {
   studio_approved
   studio_rejected
   report_handled // báo cáo vi phạm đã được admin xử lý -> báo người gửi (07/11/2026)
+  booking_expired  // đơn chờ quá hạn bị hệ thống tự huỷ -> báo khách + chủ studio (28/11/2026)
+  booking_reminder // nhắc khách trước giờ chụp 24 giờ (28/11/2026)
 }
 
 enum ReportTargetType {

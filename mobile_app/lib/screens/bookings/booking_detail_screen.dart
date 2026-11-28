@@ -429,6 +429,7 @@ class _StatusSection extends StatelessWidget {
         'rejected' => 'Studio đã từ chối lịch này.',
         'cancelled' => 'Bạn đã huỷ lịch này.',
         'no_show' => 'Studio ghi nhận bạn không đến buổi chụp.',
+        'expired' => 'Studio chưa xác nhận kịp nên đơn đã tự huỷ. Bạn có thể đặt lại khung giờ khác.',
         _ => label,
       };
       return Container(

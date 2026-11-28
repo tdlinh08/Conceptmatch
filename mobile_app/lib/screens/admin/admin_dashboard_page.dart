@@ -83,6 +83,7 @@ class AdminDashboardPageState extends State<AdminDashboardPage> {
     'rejected': 'Studio từ chối',
     'cancelled': 'Khách huỷ',
     'no_show': 'Khách không đến',
+    'expired': 'Hết hạn xác nhận',
   };
 
   @override

@@ -45,6 +45,7 @@ class AdminBookingsPageState extends State<AdminBookingsPage> {
     'rejected': 'Từ chối',
     'cancelled': 'Khách huỷ',
     'no_show': 'Không đến',
+    'expired': 'Hết hạn',
   };
 
   final _search = TextEditingController();

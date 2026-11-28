@@ -196,8 +196,8 @@ class BookingSummary {
   String get displayStatus =>
       isOverdue ? (status == 'pending' ? 'expired' : 'awaiting_update') : status;
 
-  /// Bị huỷ (khách tự huỷ hoặc studio từ chối).
-  bool get isCancelled => const ['cancelled', 'rejected'].contains(status);
+  /// Bị huỷ (khách tự huỷ, studio từ chối, hoặc hệ thống tự huỷ vì studio không xác nhận kịp).
+  bool get isCancelled => const ['cancelled', 'rejected', 'expired'].contains(status);
 
   /// Backend chỉ cho khách huỷ khi đơn còn "Chờ xác nhận".
   bool get canCancel => status == 'pending';

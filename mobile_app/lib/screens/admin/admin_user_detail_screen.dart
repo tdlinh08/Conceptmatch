@@ -103,6 +103,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen> {
     'rejected': 'Studio từ chối',
     'cancelled': 'Tự huỷ',
     'no_show': 'Không đến',
+    'expired': 'Hết hạn',
   };
 
   @override

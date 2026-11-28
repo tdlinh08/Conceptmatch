@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -25,6 +26,8 @@ import { RolesGuard } from './auth/guards/roles.guard';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Bật @Cron cho các job định kỳ (tự huỷ đơn quá hạn, nhắc lịch) — 28/11/2026
+    ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
     StudiosModule,

@@ -155,12 +155,13 @@ export class StatsService {
     const bookings = buckets.reduce((s, b) => s + b.bookings, 0);
     const revenue = buckets.reduce((s, b) => s + b.revenue, 0);
     const completed = status.completed ?? 0;
-    const lost = (status.cancelled ?? 0) + (status.rejected ?? 0) + (status.no_show ?? 0);
+    const lost =
+      (status.cancelled ?? 0) + (status.rejected ?? 0) + (status.no_show ?? 0) + (status.expired ?? 0);
     return {
       bookings,
       revenue,
       completed,
-      // Tỉ lệ đơn bị huỷ / từ chối / khách không đến trên tổng đơn trong kỳ
+      // Tỉ lệ đơn bị huỷ / từ chối / khách không đến / hết hạn trên tổng đơn trong kỳ
       lost_rate: bookings ? Math.round((lost / bookings) * 1000) / 10 : 0,
       avg_order_value: completed ? Math.round(revenue / completed) : 0,
     };

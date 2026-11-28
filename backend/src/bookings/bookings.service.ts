@@ -47,7 +47,7 @@ const ALLOWED_TRANSITIONS: Partial<Record<BookingStatus, BookingStatus[]>> = {
 const OWNER_GROUP_STATUSES: Record<OwnerBookingGroup, BookingStatus[]> = {
   pending: ['pending'],
   upcoming: ['confirmed', 'checked_in'],
-  past: ['completed', 'no_show', 'rejected', 'cancelled'],
+  past: ['completed', 'no_show', 'rejected', 'cancelled', 'expired'],
 };
 
 const STATUS_LABEL: Record<BookingStatus, string> = {
@@ -58,6 +58,7 @@ const STATUS_LABEL: Record<BookingStatus, string> = {
   cancelled: 'Khách đã huỷ',
   rejected: 'Đã từ chối',
   no_show: 'Khách không đến',
+  expired: 'Hết hạn xác nhận',
 };
 
 // Dịch vụ thêm trong đơn + thợ được phân công (null khi chưa xác nhận)

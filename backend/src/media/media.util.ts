@@ -3,7 +3,7 @@ import { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer
 import { diskStorage } from 'multer';
 import { randomUUID } from 'crypto';
 import { mkdirSync, promises as fs } from 'fs';
-import { extname, join } from 'path';
+import { extname, join, relative } from 'path';
 
 /**
  * Tiện ích dùng chung cho mọi file ảnh người dùng tải lên (ảnh studio, ảnh set...).
@@ -61,5 +61,29 @@ export async function deleteLocalMedia(
 ): Promise<void> {
   if (!url) return;
   const path = localPathOf(url);
-  if (path) await fs.unlink(path).catch(() => undefined);
+  if (!path) return;
+  await fs.unlink(path).catch(() => undefined);
+  // Xoá luôn các bản thu nhỏ đã sinh (xem thumbnail.middleware.ts)
+  await Promise.all(
+    THUMB_WIDTHS.map((w) =>
+      fs.unlink(thumbPathOf(path, w)).catch(() => undefined),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------- ảnh thu nhỏ (28/11/2026)
+
+/** Các độ rộng ảnh thu nhỏ được phép xin qua ?w= (xem thumbnail.middleware.ts). */
+export const THUMB_WIDTHS = [160, 320, 480, 720, 1080] as const;
+
+/** Thư mục chứa ảnh thu nhỏ: uploads/.thumbs/<độ rộng>/<đường dẫn ảnh gốc>.webp */
+export const THUMBS_DIR = join(UPLOADS_ROOT, '.thumbs');
+
+/** Đường dẫn file thu nhỏ của 1 ảnh gốc ở 1 độ rộng. */
+export function thumbPathOf(sourcePath: string, width: number): string {
+  return join(
+    THUMBS_DIR,
+    String(width),
+    `${relative(UPLOADS_ROOT, sourcePath)}.webp`,
+  );
 }
