@@ -9,6 +9,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../models/booking_models.dart';
 import '../../models/studio_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../core/auth/login_gate.dart';
 import '../../providers/bookings_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/favorites_provider.dart';
@@ -53,11 +54,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final studios = context.read<StudiosProvider>();
     final bookings = context.read<BookingsProvider>();
     final notifications = context.read<NotificationsProvider>();
+    final guest = LoginGate.isGuest(context); // khách vãng lai: chỉ tải dữ liệu công khai
     await Future.wait([
       studios.fetchFeatured(),
-      studios.fetchForYou(),
-      bookings.fetchMyBookings(), // để hiện thẻ "Lịch hẹn sắp tới"
-      notifications.fetchUnreadCount(),
+      if (!guest) studios.fetchForYou(),
+      if (!guest) bookings.fetchMyBookings(), // để hiện thẻ "Lịch hẹn sắp tới"
+      if (!guest) notifications.fetchUnreadCount(),
       studios.fetchStyleTags(),
     ]);
     // Ảnh đại diện cho từng concept ở lưới "Tất cả": lấy studio đầu tiên của mỗi concept
@@ -87,9 +89,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _goToStudioDetail(String studioId) => _push(StudioDetailScreen(studioId: studioId));
 
-  void _openAiSearch() => _push(const VisualSearchScreen());
+  Future<void> _openAiSearch() async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để tìm studio bằng hình ảnh')) return;
+    if (mounted) _push(const VisualSearchScreen());
+  }
 
   Future<void> _openChats() async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để nhắn tin với studio')) return;
+    if (!mounted) return;
     final chat = context.read<ChatProvider>();
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ConversationsScreen()),
@@ -98,6 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openNotifications() async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để xem thông báo')) return;
+    if (!mounted) return;
     final notifications = context.read<NotificationsProvider>();
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const NotificationsScreen()),
@@ -175,18 +184,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 imageHeight: 150,
                 showPrice: true,
               ),
-              const _SectionTitle(
-                'Dành cho bạn',
-                subtitle: 'Gợi ý theo các studio bạn đã xem',
-              ),
-              _buildCarousel(
-                studios: studios.forYouStudios,
-                isLoading: studios.isLoadingForYou,
-                emptyText: 'Xem thêm vài studio để nhận gợi ý hợp gu bạn',
-                cardWidth: 150,
-                imageHeight: 170,
-                showPrice: false,
-              ),
+              // Gợi ý theo lịch sử xem -> chỉ có khi đã đăng nhập
+              if (!LoginGate.isGuest(context)) ...[
+                const _SectionTitle(
+                  'Dành cho bạn',
+                  subtitle: 'Gợi ý theo các studio bạn đã xem',
+                ),
+                _buildCarousel(
+                  studios: studios.forYouStudios,
+                  isLoading: studios.isLoadingForYou,
+                  emptyText: 'Xem thêm vài studio để nhận gợi ý hợp gu bạn',
+                  cardWidth: 150,
+                  imageHeight: 170,
+                  showPrice: false,
+                ),
+              ],
             ],
           ),
         ),
@@ -1157,7 +1169,11 @@ class _StudioTile extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               tooltip: saved ? 'Bỏ lưu' : 'Lưu studio',
                               iconSize: 17,
-                              onPressed: () => favorites.toggleFavorite(studio),
+                              onPressed: () async {
+                                if (await LoginGate.require(context, message: 'Đăng nhập để lưu studio')) {
+                                  favorites.toggleFavorite(studio);
+                                }
+                              },
                               icon: Icon(
                                 saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                                 color: Colors.white,

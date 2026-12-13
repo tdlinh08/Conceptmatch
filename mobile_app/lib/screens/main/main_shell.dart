@@ -13,6 +13,7 @@ import '../home/home_screen.dart';
 import '../favorites/favorites_screen.dart';
 import '../bookings/my_bookings_screen.dart';
 import '../profile/profile_screen.dart';
+import '../../core/auth/login_gate.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -32,12 +33,34 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  final _screens = const [
+  static const _screens = [
     HomeScreen(),
     FavoritesScreen(),
     MyBookingsScreen(),
     ProfileScreen(),
   ];
+
+  // Khách vãng lai: 3 tab cần tài khoản hiện khung mời đăng nhập (13/12/2026)
+  static const _guestScreens = [
+    HomeScreen(),
+    GuestTabPlaceholder(
+      title: 'Đã lưu',
+      icon: Icons.favorite_border_rounded,
+      message: 'Đăng nhập để lưu những studio bạn thích và xem lại nhanh ở đây.',
+    ),
+    GuestTabPlaceholder(
+      title: 'Lịch hẹn',
+      icon: Icons.calendar_today_outlined,
+      message: 'Đăng nhập để đặt lịch chụp và theo dõi các lịch hẹn của bạn.',
+    ),
+    GuestTabPlaceholder(
+      title: 'Cá nhân',
+      icon: Icons.person_outline_rounded,
+      message: 'Đăng nhập hoặc tạo tài khoản miễn phí để dùng đầy đủ Hanoi Photobooth.',
+    ),
+  ];
+
+  bool get _isGuest => LoginGate.isGuest(context);
 
   StreamSubscription<Map<String, dynamic>>? _bookingSub;
 
@@ -70,6 +93,7 @@ class _MainShellState extends State<MainShell> {
   void _onTabSelected(int index) {
     if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
+    if (_isGuest) return; // chưa đăng nhập: không gọi API cần tài khoản
     switch (index) {
       case 0:
         context.read<NotificationsProvider>().fetchUnreadCount();
@@ -80,7 +104,9 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  void _openAiSearch() {
+  Future<void> _openAiSearch() async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để tìm studio bằng hình ảnh')) return;
+    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VisualSearchScreen()));
   }
 
@@ -98,7 +124,10 @@ class _MainShellState extends State<MainShell> {
         // MediaQuery.padding.bottom, nên danh sách trong từng màn phải cộng
         // khoảng này vào padding đáy (xem bottomInset ở home_screen.dart).
         extendBody: true,
-        body: IndexedStack(index: _currentIndex, children: _screens),
+        body: IndexedStack(
+          index: _currentIndex,
+          children: _isGuest ? _guestScreens : _screens,
+        ),
         bottomNavigationBar: _FloatingNavBar(
           currentIndex: _currentIndex,
           onTabSelected: _onTabSelected,

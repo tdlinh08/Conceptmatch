@@ -5,6 +5,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../models/studio_model.dart';
 import '../../../providers/favorites_provider.dart';
 import '../../../core/widgets/app_image.dart';
+import '../../../core/auth/login_gate.dart';
 
 /// Thẻ studio dạng ẢNH LỚN: ảnh tràn thẻ, tên + quận + điểm nằm trên lớp
 /// gradient tối ở đáy ảnh (chữ sáng trên nền tối luôn đọc được, dù ảnh sáng hay tối).
@@ -213,7 +214,12 @@ class _FavoriteButton extends StatelessWidget {
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.read<FavoritesProvider>().toggleFavorite(studio),
+          onTap: () async {
+            final favorites = context.read<FavoritesProvider>();
+            if (await LoginGate.require(context, message: 'Đăng nhập để lưu studio')) {
+              favorites.toggleFavorite(studio);
+            }
+          },
           child: SizedBox(
             width: 36,
             height: 36,

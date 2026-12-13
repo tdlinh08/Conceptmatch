@@ -59,7 +59,18 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
+    // Mở từ bảng "Đăng nhập để tiếp tục" (khách vãng lai) -> có nút đóng để quay lại xem tiếp
+    final canClose = Navigator.of(context).canPop();
     return Scaffold(
+      appBar: canClose
+          ? AppBar(
+              leading: IconButton(
+                tooltip: 'Đóng',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            )
+          : null,
       body: SafeArea(
         // SỬA LỖI "BOTTOM OVERFLOWED": trước đây Column đứng yên, khi bàn phím
         // bật lên chiều cao còn lại không đủ chứa hết ô nhập + nút -> tràn.
@@ -164,7 +175,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                          MaterialPageRoute(
+                            settings: const RouteSettings(name: 'auth'), // LoginGate.authRoute
+                            builder: (_) => const RegisterScreen(),
+                          ),
                         );
                       },
                       child: const Text('Chưa có tài khoản? Đăng ký ngay'),

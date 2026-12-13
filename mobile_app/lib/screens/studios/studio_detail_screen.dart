@@ -17,6 +17,7 @@ import 'set_detail_screen.dart';
 import '../report/report_sheet.dart';
 import '../../core/utils/maps_launcher.dart';
 import '../../core/utils/phone_launcher.dart';
+import '../../core/auth/login_gate.dart';
 import '../map/studio_mini_map.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
@@ -116,12 +117,17 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
     }
   }
 
-  /// Chỉ tài khoản KHÁCH mới lưu / đặt lịch / nhắn tin được (backend chặn vai trò khác).
-  /// Chủ studio và admin mở màn này để "xem như khách" -> ẩn các nút đó.
-  bool get _isCustomer => context.read<AuthProvider>().currentUser?.role == 'user';
+  /// Tài khoản KHÁCH hoặc KHÁCH VÃNG LAI (chưa đăng nhập) thấy nút Lưu / Đặt lịch / Nhắn tin
+  /// (vãng lai bấm vào sẽ được mời đăng nhập). Chủ studio / admin "xem như khách" -> ẩn.
+  bool get _isCustomer {
+    final role = context.read<AuthProvider>().currentUser?.role;
+    return role == 'user' || LoginGate.isGuest(context);
+  }
 
   /// Mở màn Đặt lịch; bấm từ một gói cụ thể thì gói đó được chọn sẵn.
-  void _onChooseSchedule({String? packageId}) {
+  Future<void> _onChooseSchedule({String? packageId}) async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để đặt lịch chụp')) return;
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => BookingScreen(
@@ -159,7 +165,8 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
 
     final detail = _detail!;
     final isFavorited = context.watch<FavoritesProvider>().isFavorited(detail.id);
-    final isCustomer = context.watch<AuthProvider>().currentUser?.role == 'user';
+    final auth = context.watch<AuthProvider>();
+    final isCustomer = auth.currentUser?.role == 'user' || auth.status != AuthStatus.authenticated;
     final topInset = MediaQuery.paddingOf(context).top;
 
     // Ảnh tối ở đầu màn -> icon thanh trạng thái màu SÁNG; cuộn qua ảnh -> màu TỐI.
@@ -250,8 +257,12 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                       tooltip: isFavorited ? 'Bỏ lưu studio' : 'Lưu studio',
                       onSurface: _pastHero,
                       highlighted: isFavorited,
-                      onPressed: () =>
-                          context.read<FavoritesProvider>().toggleFavorite(_toSummary(detail)),
+                      onPressed: () async {
+                        final favorites = context.read<FavoritesProvider>();
+                        if (await LoginGate.require(context, message: 'Đăng nhập để lưu studio')) {
+                          favorites.toggleFavorite(_toSummary(detail));
+                        }
+                      },
                     ),
                 ],
               ),
@@ -629,6 +640,8 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
   /// Nút "Nhắn tin": mở (hoặc tạo) cuộc trò chuyện với studio này.
   Future<void> _openChat(StudioDetailModel detail) async {
     if (_openingChat) return;
+    if (!await LoginGate.require(context, message: 'Đăng nhập để nhắn tin với studio')) return;
+    if (!mounted) return;
     setState(() => _openingChat = true);
     try {
       final conversation = await context.read<ChatProvider>().openWithStudio(detail.id);
@@ -648,7 +661,8 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
   Widget _buildBottomBar(StudioDetailModel detail) {
     final cheapest = detail.cheapestPackage;
     final canBook = detail.sets.any((s) => s.isBookable);
-    final isCustomer = context.watch<AuthProvider>().currentUser?.role == 'user';
+    final auth = context.watch<AuthProvider>();
+    final isCustomer = auth.currentUser?.role == 'user' || auth.status != AuthStatus.authenticated;
 
     return Container(
       decoration: BoxDecoration(

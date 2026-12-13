@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_error.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/auth/login_gate.dart';
 
 /// Gửi báo cáo vi phạm về 1 studio hoặc 1 đánh giá (POST /reports).
 /// [targetType]: 'studio' | 'review'. Hiện bảng chọn lý do; gửi xong báo kết quả bằng SnackBar.
-Future<void> showReportSheet(BuildContext context, {required String targetType, required String targetId}) {
+Future<void> showReportSheet(BuildContext context, {required String targetType, required String targetId}) async {
+  // Báo cáo cần biết ai gửi -> khách vãng lai được mời đăng nhập trước
+  if (!await LoginGate.require(context, message: 'Đăng nhập để gửi báo cáo')) return;
+  if (!context.mounted) return;
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

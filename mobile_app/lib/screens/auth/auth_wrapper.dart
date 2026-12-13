@@ -5,7 +5,7 @@ import '../../core/push/push_messaging.dart';
 import '../../core/app_navigator.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
-import 'login_screen.dart';
+import '../../core/auth/login_gate.dart';
 import '../main/main_shell.dart';
 import '../owner/owner_shell.dart';
 import '../admin/admin_shell.dart';
@@ -28,6 +28,10 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   /// id người dùng đang có kết nối real-time (null = chưa đăng nhập / admin).
   String? _realtimeUserId;
+
+  /// Trạng thái lần dựng trước: chuyển từ "chưa đăng nhập" sang "đã đăng nhập" thì
+  /// đóng các màn Đăng nhập / Đăng ký đang mở (khách vãng lai đăng nhập giữa chừng).
+  AuthStatus? _lastStatus;
 
   @override
   void initState() {
@@ -92,6 +96,17 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     _syncRealtime(auth);
+    if (_lastStatus != auth.status) {
+      final justLoggedIn =
+          _lastStatus == AuthStatus.unauthenticated && auth.status == AuthStatus.authenticated;
+      _lastStatus = auth.status;
+      if (justLoggedIn) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          appNavigatorKey.currentState
+              ?.popUntil((route) => route.settings.name != LoginGate.authRoute);
+        });
+      }
+    }
 
     switch (auth.status) {
       case AuthStatus.unknown:
@@ -104,7 +119,8 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
           _ => const MainShell(key: ValueKey('customer')),
         };
       case AuthStatus.unauthenticated:
-        return const LoginScreen();
+        // Khách vãng lai (13/12/2026): vào thẳng Trang chủ, chỉ hỏi đăng nhập khi cần
+        return const MainShell(key: ValueKey('guest'));
     }
   }
 }

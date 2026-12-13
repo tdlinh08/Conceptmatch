@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../core/auth/login_gate.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/studio_detail_model.dart';
 import '../bookings/booking_screen.dart';
@@ -47,7 +48,9 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
 
   StudioSetModel get _set => widget.set;
 
-  void _book({String? packageId}) {
+  Future<void> _book({String? packageId}) async {
+    if (!await LoginGate.require(context, message: 'Đăng nhập để đặt lịch chụp')) return;
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => BookingScreen(
@@ -65,7 +68,9 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
     final description = _set.description?.trim() ?? '';
     final tag = _set.styleTag?.trim() ?? '';
     // Chủ studio / admin "xem như khách": không đặt được -> ẩn thanh đặt lịch
-    final isCustomer = context.watch<AuthProvider>().currentUser?.role == 'user';
+    final auth = context.watch<AuthProvider>();
+    // Khách vãng lai vẫn thấy nút đặt (bấm vào sẽ được mời đăng nhập)
+    final isCustomer = auth.currentUser?.role == 'user' || auth.status != AuthStatus.authenticated;
     final overlay = _pastGallery
         ? AppTheme.systemOverlay
         : AppTheme.systemOverlay.copyWith(
