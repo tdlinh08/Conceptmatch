@@ -55,6 +55,22 @@ class AppColors {
   static const Color statusWarning = Color(0xFF8A5D0E); // 5.3 : 1
   static const Color ratingGold = Color(0xFFB57D10); // sao trên nền sáng
   static const Color ratingGoldOnImage = Color(0xFFFFC857); // sao trên ảnh tối
+
+  // ---------------------------------------------------------------------------
+  // 6. ẢNH: khung chờ ảnh, lớp phủ tối trên ảnh (gom từ các màn về một chỗ —
+  //    trước đây mỗi màn tự viết mã màu, còn sót màu hồng của bảng màu cũ).
+  // ---------------------------------------------------------------------------
+  static const Color placeholderLight = Color(0xFFDDD6CE); // khung chờ ảnh: góc sáng
+  static const Color placeholderDark = Color(0xFFB5ABA1); // khung chờ ảnh: góc tối (be xám)
+  static const Color placeholderIcon = Color(0xB3FFFFFF); // icon máy ảnh trên khung chờ
+  static const Color textOnImageSoft = Color(0xFFE6E0E8); // chữ phụ trên ảnh tối
+  static const Color scrimTop = Color(0x73161018); // dải tối 45% đầu ảnh (giờ/pin đọc được)
+  static const Color scrimClear = Color(0x00161018); // điểm cuối trong suốt của dải tối
+  static const Color scrimBottom = Color(0xEB161018); // đáy thẻ ảnh có chữ (92%)
+  static const Color imageChipSoft = Color(0x66161018); // nút tròn trên ảnh (40%)
+  static const Color imageChip = Color(0x99161018); // nhãn trên ảnh: "3/12" (60%)
+  static const Color imageChipStrong = Color(0xCC161018); // nhãn trên ảnh cần rõ (80%)
+  static const Color busyOverlay = Color(0x33000000); // lớp mờ khi đang xử lý
 }
 
 /// Hai họ chữ được ĐÓNG GÓI SẴN trong app (thư mục assets/fonts), không tải qua mạng:
@@ -83,6 +99,53 @@ class AppFonts {
         letterSpacing: -0.2,
         height: 1.2,
       );
+
+  // ---------------------------------------------------------------------------
+  // Bậc tiêu đề dùng chung (Lora). Là hằng số `const` nên dùng được trong
+  // `const Text(...)`. Số liệu, giá tiền, giờ vẫn dùng Roboto (mặc định).
+  // ---------------------------------------------------------------------------
+
+  /// Tên app ở màn Đăng nhập.
+  static const TextStyle display = TextStyle(
+    fontFamily: serif, fontSize: 32, fontWeight: FontWeight.w500,
+    letterSpacing: -0.4, height: 1.15, color: AppColors.textTitle,
+  );
+
+  /// Tiêu đề màn chính (tab): "Đã lưu", "Lịch hẹn", "Cá nhân", "Studio của tôi".
+  static const TextStyle screenTitle = TextStyle(
+    fontFamily: serif, fontSize: 30, fontWeight: FontWeight.w400,
+    letterSpacing: -0.3, height: 1.15, color: AppColors.textTitle,
+  );
+
+  /// Tên studio / bối cảnh ở đầu màn chi tiết.
+  static const TextStyle heroTitle = TextStyle(
+    fontFamily: serif, fontSize: 27, fontWeight: FontWeight.w500,
+    letterSpacing: -0.3, height: 1.15, color: AppColors.textTitle,
+  );
+
+  /// Lời nhắn lớn giữa màn: "Đã gửi yêu cầu đặt lịch", "Có ảnh concept ưng ý?".
+  static const TextStyle headline = TextStyle(
+    fontFamily: serif, fontSize: 23, fontWeight: FontWeight.w500,
+    letterSpacing: -0.2, height: 1.2, color: AppColors.textTitle,
+  );
+
+  /// Tiêu đề bảng trượt / hộp thoại: "Bộ lọc", "Đổi mật khẩu", "Từ chối đơn".
+  static const TextStyle sheetTitle = TextStyle(
+    fontFamily: serif, fontSize: 21, fontWeight: FontWeight.w500,
+    letterSpacing: -0.2, height: 1.2, color: AppColors.textTitle,
+  );
+
+  /// Tiêu đề mục trong màn: "Bối cảnh", "Gói thuê", "Đánh giá".
+  static const TextStyle sectionTitle = TextStyle(
+    fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w500,
+    letterSpacing: -0.2, height: 1.2, color: AppColors.textTitle,
+  );
+
+  /// Tên trên thẻ / tiêu đề khung trống: tên studio trong thẻ, "Chưa lưu studio nào".
+  static const TextStyle cardTitle = TextStyle(
+    fontFamily: serif, fontSize: 17.5, fontWeight: FontWeight.w500,
+    letterSpacing: -0.1, height: 1.25, color: AppColors.textTitle,
+  );
 
   /// Nhãn nhỏ in hoa giãn chữ (eyebrow): "LỊCH HẸN SẮP TỚI".
   static TextStyle eyebrow({Color color = AppColors.textFaint}) => TextStyle(

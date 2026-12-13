@@ -127,7 +127,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget _stepTitle(String title, String subtitle) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textTitle)),
+          Text(title, style: AppFonts.sheetTitle),
           const SizedBox(height: 6),
           Text(subtitle, style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.textBody)),
           const SizedBox(height: 24),

@@ -79,12 +79,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
             const SizedBox(height: 20),
             const Text(
               'Đánh giá buổi chụp',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
-                color: AppColors.textTitle,
-              ),
+              style: AppFonts.sheetTitle,
             ),
             const SizedBox(height: 4),
             Text(

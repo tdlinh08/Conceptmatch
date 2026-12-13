@@ -54,6 +54,13 @@ class HanoiPhotoboothApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) {
+          // Cỡ chữ hệ thống: vẫn tôn trọng người dùng phóng to chữ, nhưng giới hạn
+          // tối đa 130% để các nút, thẻ, thanh điều hướng không bị tràn chữ.
+          final mq = MediaQuery.of(context);
+          final scaled = MediaQuery(
+            data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
+            child: child ?? const SizedBox.shrink(),
+          );
           // AnnotatedRegion: icon thanh trạng thái màu tối (vì nền app sáng),
           // áp dụng cho MỌI màn, kể cả màn không có AppBar như Home.
           return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -61,7 +68,7 @@ class HanoiPhotoboothApp extends StatelessWidget {
             child: Stack(
               children: [
                 const AppBackground(),
-                ?child, // chỉ thêm khi khác null
+                scaled,
               ],
             ),
           );

@@ -53,12 +53,7 @@ class BookingSuccessScreen extends StatelessWidget {
             const Text(
               'Đã gửi yêu cầu đặt lịch',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-                color: AppColors.textTitle,
-              ),
+              style: AppFonts.headline,
             ),
             const SizedBox(height: 8),
             const Text(
@@ -82,11 +77,7 @@ class BookingSuccessScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           studioName,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textTitle,
-                          ),
+                          style: AppFonts.cardTitle,
                         ),
                       ),
                       Container(

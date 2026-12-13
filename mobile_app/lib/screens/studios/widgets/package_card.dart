@@ -41,8 +41,9 @@ class PackageCard extends StatelessWidget {
                     Text(
                       p.name,
                       style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.serif, // tên studio / bối cảnh dùng Lora như Trang chủ
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textTitle,
                       ),
                     ),

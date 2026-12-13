@@ -9,6 +9,7 @@ import '../../providers/owner_studios_provider.dart';
 import '../bookings/widgets/booking_status_badge.dart';
 import 'owner_booking_detail_screen.dart';
 import '../../providers/chat_provider.dart';
+import '../../core/widgets/skeleton.dart';
 import '../chat/conversations_screen.dart';
 
 /// Tab "Lịch đặt" của chủ studio: 3 tab Chờ xác nhận / Sắp tới / Đã xong,
@@ -49,12 +50,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                     const Expanded(
                       child: Text(
                         'Lịch đặt',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.6,
-                          color: AppColors.textTitle,
-                        ),
+                        style: AppFonts.screenTitle,
                       ),
                     ),
                     if (studios.length > 1)
@@ -195,7 +191,7 @@ class _BookingList extends StatelessWidget {
 
     Widget body;
     if (!l.loaded && l.isLoading) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const SkeletonList(count: 5, thumbSize: 56);
     } else if (!l.loaded && l.error != null) {
       body = ListView(
         children: [

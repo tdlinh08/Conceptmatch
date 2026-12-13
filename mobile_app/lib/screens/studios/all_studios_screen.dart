@@ -461,12 +461,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   const Expanded(
                     child: Text(
                       'Bộ lọc',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
-                        color: AppColors.textTitle,
-                      ),
+                      style: AppFonts.sheetTitle,
                     ),
                   ),
                   TextButton(onPressed: _reset, child: const Text('Đặt lại')),
@@ -803,11 +798,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textTitle,
-              ),
+              style: AppFonts.cardTitle,
             ),
             const SizedBox(height: 6),
             Text(

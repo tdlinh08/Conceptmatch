@@ -86,7 +86,7 @@ class _ReportSheetState extends State<_ReportSheet> {
             children: [
               Text(
                 widget.targetType == 'studio' ? 'Báo cáo studio' : 'Báo cáo đánh giá',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textTitle),
+                style: AppFonts.sheetTitle,
               ),
               const SizedBox(height: 4),
               const Text(

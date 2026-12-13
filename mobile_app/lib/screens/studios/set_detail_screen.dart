@@ -111,12 +111,7 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
                   ],
                   Text(
                     _set.name,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                      color: AppColors.textTitle,
-                    ),
+                    style: AppFonts.heroTitle,
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -215,7 +210,7 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x73161018), Color(0x00161018)],
+                      colors: [AppColors.scrimTop, AppColors.scrimClear],
                     ),
                   ),
                 ),
@@ -226,7 +221,7 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
             top: topInset + 8,
             left: 12,
             child: Material(
-              color: const Color(0x66161018),
+              color: AppColors.imageChipSoft,
               shape: const CircleBorder(),
               child: IconButton(
                 tooltip: 'Quay lại',
@@ -243,7 +238,7 @@ class _SetDetailScreenState extends State<SetDetailScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0x99161018),
+                    color: AppColors.imageChip,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -323,12 +318,7 @@ class _Title extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.sectionTitle,
           ),
         ),
         if (trailing != null)
@@ -367,11 +357,11 @@ class _Placeholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFEAD7DF), Color(0xFFA48AA3)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
-        child: Icon(Icons.photo_camera_outlined, size: 32, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 32, color: AppColors.placeholderIcon),
       ),
     );
   }

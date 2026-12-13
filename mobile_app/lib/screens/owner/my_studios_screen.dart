@@ -7,6 +7,7 @@ import '../../providers/owner_studios_provider.dart';
 import 'owner_studio_detail_screen.dart';
 import 'studio_form_screen.dart';
 import 'widgets/studio_status_badge.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/app_image.dart';
 
 /// Tab "Studio" của chủ studio: danh sách studio của tôi (mọi trạng thái) + tạo mới.
@@ -48,19 +49,11 @@ class MyStudiosScreen extends StatelessWidget {
             children: [
               const Text(
                 'Studio của tôi',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.6,
-                  color: AppColors.textTitle,
-                ),
+                style: AppFonts.screenTitle,
               ),
               const SizedBox(height: 16),
               if (provider.isLoading && !provider.loaded)
-                const Padding(
-                  padding: EdgeInsets.only(top: 80),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                const SkeletonList(count: 2, thumbSize: 84, padding: EdgeInsets.zero)
               else if (provider.errorMessage != null && studios.isEmpty)
                 _Message(
                   icon: Icons.wifi_off_rounded,
@@ -140,11 +133,7 @@ class _StudioTile extends StatelessWidget {
                           s.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textTitle,
-                          ),
+                          style: AppFonts.cardTitle,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -239,16 +228,16 @@ class _CoverPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFEAD7DF), Color(0xFFA48AA3)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, size: 30, color: Color(0xCCFFFFFF)),
+            Icon(Icons.add_photo_alternate_outlined, size: 30, color: AppColors.textBody),
             SizedBox(height: 4),
-            Text('Chưa có ảnh bìa', style: TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
+            Text('Chưa có ảnh bìa', style: TextStyle(fontSize: 12, color: AppColors.textBody)),
           ],
         ),
       ),

@@ -7,6 +7,7 @@ import '../../core/utils/formatters.dart';
 import '../../models/booking_models.dart';
 import '../../models/studio_detail_model.dart';
 import '../../providers/bookings_provider.dart';
+import '../../core/widgets/skeleton.dart';
 import 'booking_success_screen.dart';
 
 /// Màn chọn lịch theo GÓI: chọn set -> gói -> số người -> ngày -> giờ bắt đầu -> đặt.
@@ -482,7 +483,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Widget _buildSlotsArea() {
     if (_loadingSlots && _availability == null) {
-      return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()));
+      return const SkeletonSlots();
     }
     if (_slotsError != null) {
       return Container(

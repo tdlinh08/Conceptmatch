@@ -23,11 +23,7 @@ Future<List<String>> pickStudioImages(BuildContext context, {int max = 10}) asyn
               padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(
                 'Thêm ảnh',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textTitle,
-                ),
+                style: AppFonts.sheetTitle,
               ),
             ),
             ListTile(

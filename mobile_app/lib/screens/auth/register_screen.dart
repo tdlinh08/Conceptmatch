@@ -86,12 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const Text(
                       'Tạo tài khoản',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
-                        color: AppColors.textTitle,
-                      ),
+                      style: AppFonts.screenTitle,
                     ),
                     const SizedBox(height: 6),
                     const Text(

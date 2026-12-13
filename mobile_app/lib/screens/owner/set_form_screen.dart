@@ -139,7 +139,7 @@ class _SetFormScreenState extends State<SetFormScreen> {
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 10),
-                          color: const Color(0x99161018),
+                          color: AppColors.imageChip,
                           child: Text(
                             _newAvatarPath == null && existing.isEmpty
                                 ? 'Chọn ảnh đại diện *'

@@ -126,12 +126,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Text(
                     'Lịch hẹn',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                      color: AppColors.textTitle,
-                    ),
+                    style: AppFonts.screenTitle,
                   ),
                 ),
               ),
@@ -333,8 +328,9 @@ class _BookingCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
+                                  fontFamily: AppFonts.serif, // tên studio / bối cảnh dùng Lora như Trang chủ
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w500,
                                   letterSpacing: -0.2,
                                   color: AppColors.textTitle,
                                 ),
@@ -445,11 +441,11 @@ class _Thumb extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFE6CFD9), Color(0xFF8E7590)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
-        child: Icon(Icons.photo_camera_outlined, size: 22, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 22, color: AppColors.placeholderIcon),
       ),
     );
 

@@ -5,6 +5,7 @@ import '../../providers/favorites_provider.dart';
 import '../studios/widgets/photo_studio_card.dart';
 import '../studios/studio_detail_screen.dart';
 import '../../core/widgets/skeleton.dart';
+import '../main/main_shell.dart';
 
 /// Tab "Đã lưu": lưới 2 cột các studio người dùng đã bấm tim.
 class FavoritesScreen extends StatefulWidget {
@@ -55,12 +56,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       const Expanded(
                         child: Text(
                           'Đã lưu',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.6,
-                            color: AppColors.textTitle,
-                          ),
+                          style: AppFonts.screenTitle,
                         ),
                       ),
                       if (studios.isNotEmpty)
@@ -87,12 +83,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   ),
                 )
               else if (studios.isEmpty)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
                   child: _EmptyState(
                     icon: Icons.favorite_border_rounded,
                     title: 'Chưa lưu studio nào',
                     text: 'Bấm biểu tượng trái tim trên ảnh studio để lưu lại và xem nhanh ở đây.',
+                    actionLabel: 'Khám phá studio',
+                    onAction: () => MainShell.tabRequest.value = MainShell.tabHome,
                   ),
                 )
               else
@@ -133,8 +131,16 @@ class _EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
-  const _EmptyState({required this.icon, required this.title, required this.text});
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.text,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -152,11 +158,7 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.cardTitle,
           ),
           const SizedBox(height: 6),
           Text(
@@ -164,6 +166,10 @@ class _EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
           ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 20),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ],
       ),
     );

@@ -369,12 +369,7 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.only(top: 24, bottom: 12),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
-          color: AppColors.textTitle,
-        ),
+        style: AppFonts.sectionTitle,
       ),
     );
   }

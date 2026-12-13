@@ -120,12 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Text(
               'Cá nhân',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
-                color: AppColors.textTitle,
-              ),
+              style: AppFonts.screenTitle,
             ),
             const SizedBox(height: 20),
 
@@ -154,12 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           user?.fullName ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                            color: AppColors.textTitle,
-                          ),
+                          style: AppFonts.cardTitle,
                         ),
                         const SizedBox(height: 2),
                         Text(

@@ -83,12 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Text(
                       'Hanoi Photobooth',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
-                        color: AppColors.textTitle,
-                      ),
+                      style: AppFonts.display,
                     ),
                     const SizedBox(height: 6),
                     // Trước đây chữ trắng 70% -> gần như vô hình trên nền sáng.

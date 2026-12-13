@@ -51,12 +51,7 @@ class _SheetFrame extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
-                  color: AppColors.textTitle,
-                ),
+                style: AppFonts.sheetTitle,
               ),
               const SizedBox(height: 18),
               ...children,

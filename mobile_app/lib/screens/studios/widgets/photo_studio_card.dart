@@ -22,7 +22,7 @@ class PhotoStudioCard extends StatelessWidget {
     this.height = 220,
   });
 
-  static const Color _textOnImageSoft = Color(0xFFD9CDDD); // chữ phụ trên ảnh
+  static const Color _textOnImageSoft = AppColors.textOnImageSoft; // chữ phụ trên ảnh
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class PhotoStudioCard extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: [0.35, 1.0], // bắt đầu tối sớm hơn một chút để đủ chỗ cho 3 dòng chữ
-                  colors: [Color(0x00161018), Color(0xEB161018)],
+                  colors: [AppColors.scrimClear, AppColors.scrimBottom],
                 ),
               ),
             ),
@@ -66,8 +66,9 @@ class PhotoStudioCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textOnImage,
-                      fontSize: isCompact ? 16 : 18,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: AppFonts.serif, // tên studio / bối cảnh dùng Lora như Trang chủ
+                      fontSize: isCompact ? 17 : 19,
+                      fontWeight: FontWeight.w500,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -183,12 +184,12 @@ class _ImagePlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFE6CFD9), Color(0xFF8E7590)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Align(
         alignment: Alignment(0, -0.35),
-        child: Icon(Icons.photo_camera_outlined, size: 30, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 30, color: AppColors.placeholderIcon),
       ),
     );
   }

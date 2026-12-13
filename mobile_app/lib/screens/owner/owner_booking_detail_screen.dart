@@ -477,7 +477,7 @@ class _AssignSheetState extends State<_AssignSheet> {
             children: [
               const Text(
                 'Phân công người phụ trách',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textTitle),
+                style: AppFonts.sheetTitle,
               ),
               const SizedBox(height: 4),
               const Text(
@@ -571,7 +571,7 @@ class _RejectSheetState extends State<_RejectSheet> {
           children: [
             const Text(
               'Từ chối đơn',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textTitle),
+              style: AppFonts.sheetTitle,
             ),
             const SizedBox(height: 4),
             const Text(

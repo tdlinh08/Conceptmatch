@@ -13,6 +13,7 @@ import 'studio_form_screen.dart';
 import 'widgets/pick_images.dart';
 import 'widgets/studio_status_badge.dart';
 import '../../core/widgets/app_image.dart';
+import '../../core/widgets/skeleton.dart';
 
 /// Quản lý 1 studio (phía chủ studio): trạng thái duyệt, ảnh studio, thông tin,
 /// giờ mở cửa / phụ thu, và lối vào Bối cảnh & gói thuê / Nhân sự / Dịch vụ thêm.
@@ -197,7 +198,7 @@ class _OwnerStudioDetailScreenState extends State<OwnerStudioDetailScreen> {
           if (s == null)
             Center(
               child: _error == null
-                  ? const CircularProgressIndicator()
+                  ? const SkeletonDetail(heroHeight: null)
                   : Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(
@@ -301,7 +302,7 @@ class _OwnerStudioDetailScreenState extends State<OwnerStudioDetailScreen> {
           if (_busy)
             const Positioned.fill(
               child: ColoredBox(
-                color: Color(0x33000000),
+                color: AppColors.busyOverlay,
                 child: Center(child: CircularProgressIndicator()),
               ),
             ),
@@ -426,12 +427,7 @@ class _Header extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.sectionTitle,
           ),
         ),
         if (trailing != null)

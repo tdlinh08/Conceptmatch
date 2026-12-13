@@ -151,7 +151,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
         const Text(
           'Có ảnh concept ưng ý?',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: AppColors.textTitle),
+          style: AppFonts.headline,
         ),
         const SizedBox(height: 8),
         const Text(
@@ -207,7 +207,7 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                                 : results.isEmpty
                                     ? 'Chưa tìm thấy bối cảnh phù hợp'
                                     : '${results.length} bối cảnh giống nhất',
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textTitle),
+                        style: AppFonts.cardTitle,
                       ),
                       if (_tookMs != null && !_loading && results != null)
                         Text(
@@ -383,7 +383,7 @@ class _MatchCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: strong ? AppColors.primary : const Color(0xCC161018),
+                        color: strong ? AppColors.primary : AppColors.imageChipStrong,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -394,7 +394,7 @@ class _MatchCard extends StatelessWidget {
                   ),
                   if (busy)
                     const ColoredBox(
-                      color: Color(0x66161018),
+                      color: AppColors.imageChipSoft,
                       child: Center(
                         child: SizedBox(
                           width: 28,

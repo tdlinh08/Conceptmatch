@@ -21,6 +21,7 @@ import '../map/studio_mini_map.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import '../chat/chat_screen.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/app_image.dart';
 
 class StudioDetailScreen extends StatefulWidget {
@@ -147,7 +148,12 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      // Khung xương thay vòng xoay; vẫn có nút quay lại trong lúc chờ
+      return Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(),
+        body: const SkeletonDetail(heroHeight: _heroHeight),
+      );
     }
     if (_hasError || _detail == null) return _buildError();
 
@@ -212,8 +218,9 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.serif, // tên studio / bối cảnh dùng Lora như Trang chủ
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
                         letterSpacing: -0.3,
                         color: AppColors.textTitle,
                       ),
@@ -322,7 +329,7 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x73161018), Color(0x00161018)],
+                      colors: [AppColors.scrimTop, AppColors.scrimClear],
                     ),
                   ),
                 ),
@@ -391,13 +398,7 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
           ],
           Text(
             detail.name,
-            style: const TextStyle(
-              fontSize: 28,
-              height: 1.15,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.heroTitle,
           ),
           const SizedBox(height: 10),
           _InfoRow(
@@ -839,11 +840,11 @@ class _HeroPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFE6CFD9), Color(0xFF8E7590)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
-        child: Icon(Icons.photo_camera_outlined, size: 44, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 44, color: AppColors.placeholderIcon),
       ),
     );
   }
@@ -955,12 +956,7 @@ class _SectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.sectionTitle,
           ),
         ),
         if (trailing != null)
@@ -1057,11 +1053,11 @@ class _SetPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFEAD7DF), Color(0xFFA48AA3)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
-        child: Icon(Icons.photo_camera_outlined, size: 26, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 26, color: AppColors.placeholderIcon),
       ),
     );
   }

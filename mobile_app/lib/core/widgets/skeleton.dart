@@ -169,3 +169,94 @@ class SkeletonList extends StatelessWidget {
     );
   }
 }
+
+/// Khung xương cho màn CHI TIẾT (studio, lịch hẹn, studio của chủ):
+/// ảnh lớn đầu trang (tuỳ chọn) + tiêu đề + vài dòng chữ + 2 khối nội dung.
+class SkeletonDetail extends StatelessWidget {
+  /// Chiều cao ảnh đầu trang; null = không có ảnh (vd chi tiết lịch hẹn).
+  final double? heroHeight;
+
+  const SkeletonDetail({super.key, this.heroHeight = 340});
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer(
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (heroHeight != null)
+                SkeletonBox(width: double.infinity, height: heroHeight, radius: 0)
+              else
+                const SizedBox(height: 4), // màn có AppBar riêng
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SkeletonBox(width: 90, height: 24, radius: 12),
+                    const SizedBox(height: 14),
+                    const FractionallySizedBox(
+                      widthFactor: 0.75,
+                      child: SkeletonBox(height: 28, radius: 8),
+                    ),
+                    const SizedBox(height: 12),
+                    const FractionallySizedBox(
+                      widthFactor: 0.9,
+                      child: SkeletonBox(height: 14, radius: 6),
+                    ),
+                    const SizedBox(height: 8),
+                    const FractionallySizedBox(
+                      widthFactor: 0.5,
+                      child: SkeletonBox(height: 14, radius: 6),
+                    ),
+                    const SizedBox(height: 28),
+                    const SkeletonBox(width: 120, height: 20, radius: 8),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        for (var i = 0; i < 3; i++) ...[
+                          if (i > 0) const SizedBox(width: 12),
+                          const Expanded(child: SkeletonBox(height: 110, radius: 18)),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    const SkeletonBox(width: double.infinity, height: 84, radius: 20),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Khung xương lưới GIỜ TRỐNG ở màn Đặt lịch (2 cột, giống ô giờ thật).
+class SkeletonSlots extends StatelessWidget {
+  final int count;
+
+  const SkeletonSlots({super.key, this.count = 6});
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer(
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 2.5,
+        children: [for (var i = 0; i < count; i++) const SkeletonBox(radius: 16)],
+      ),
+    );
+  }
+}

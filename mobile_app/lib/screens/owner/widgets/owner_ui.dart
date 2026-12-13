@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/theme/app_theme.dart';
 
 // Mảnh giao diện dùng chung cho các màn quản lý của chủ studio.
@@ -49,12 +50,7 @@ class OwnerSectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: AppColors.textTitle,
-            ),
+            style: AppFonts.sectionTitle,
           ),
         ),
         if (trailing != null)
@@ -128,7 +124,7 @@ class LoadState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (error == null) return const Center(child: CircularProgressIndicator());
+    if (error == null) return const SkeletonList(count: 4, thumbSize: 56); // khung xương thay vòng xoay
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -153,7 +149,7 @@ class BusyOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Positioned.fill(
       child: ColoredBox(
-        color: Color(0x33000000),
+        color: AppColors.busyOverlay,
         child: Center(child: CircularProgressIndicator()),
       ),
     );

@@ -11,6 +11,7 @@ import '../../providers/chat_provider.dart';
 import '../chat/chat_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/app_image.dart';
 
 /// Màn "Chi tiết lịch hẹn": trạng thái, lịch chụp, dịch vụ + thợ phụ trách,
@@ -162,7 +163,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       appBar: AppBar(title: const Text('Chi tiết lịch hẹn')),
       body: d == null
           ? (_error == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const SkeletonDetail(heroHeight: null)
               : _ErrorView(message: _error!, onRetry: _load))
           : RefreshIndicator(
               onRefresh: _load,
@@ -283,12 +284,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 children: [
                   Text(
                     d.studioName,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                      color: AppColors.textTitle,
-                    ),
+                    style: AppFonts.cardTitle,
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -745,11 +741,11 @@ class _ThumbPlaceholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFEAD7DF), Color(0xFFA48AA3)],
+          colors: [AppColors.placeholderLight, AppColors.placeholderDark],
         ),
       ),
       child: Center(
-        child: Icon(Icons.photo_camera_outlined, size: 22, color: Color(0xB3FFFFFF)),
+        child: Icon(Icons.photo_camera_outlined, size: 22, color: AppColors.placeholderIcon),
       ),
     );
   }
