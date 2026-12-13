@@ -343,7 +343,10 @@ export class BookingsService {
    * các trạng thái đã kết thúc xếp mới nhất trước.
    */
   async findAllForOwner(ownerId: string, query: QueryStudioBookingsDto) {
-    const { status, studio_id, group, page, limit } = query;
+    const { status, studio_id, group, date, page, limit } = query;
+    // Theo ngày: [00:00 hôm đó, 00:00 hôm sau) theo giờ máy chủ
+    const dayStart = date ? new Date(`${date}T00:00:00`) : null;
+    const dayEnd = dayStart ? new Date(dayStart.getTime() + 86400_000) : null;
     const statuses: BookingStatus[] | undefined = status
       ? [status]
       : group
@@ -353,10 +356,12 @@ export class BookingsService {
       studio: { owner_id: ownerId },
       ...(studio_id && { studio_id }),
       ...(statuses && { status: { in: statuses } }),
+      ...(dayStart && dayEnd && { start_time: { gte: dayStart, lt: dayEnd } }),
     };
     // Đơn còn hiệu lực: giờ chụp gần nhất lên đầu; đơn đã kết thúc: mới nhất lên đầu
     const upcomingFirst =
-      statuses !== undefined && statuses.every((s) => ACTIVE_BOOKING_STATUSES.includes(s));
+      dayStart !== null ||
+      (statuses !== undefined && statuses.every((s) => ACTIVE_BOOKING_STATUSES.includes(s)));
 
     const [data, total] = await this.prisma.$transaction([
       this.prisma.booking.findMany({
@@ -437,7 +442,17 @@ export class BookingsService {
         user: {
           select: { id: true, full_name: true, email: true, avatar_url: true },
         },
-        review: { select: { id: true, stars: true, comment: true, is_hidden: true, created_at: true } },
+        review: {
+          select: {
+            id: true,
+            stars: true,
+            comment: true,
+            is_hidden: true,
+            created_at: true,
+            owner_reply: true,
+            owner_replied_at: true,
+          },
+        },
         addons: { select: BOOKING_ADDON_SELECT },
       },
     });

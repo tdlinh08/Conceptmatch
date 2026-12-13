@@ -8,6 +8,7 @@ import '../../providers/owner_bookings_provider.dart';
 import '../../providers/owner_studios_provider.dart';
 import '../bookings/widgets/booking_status_badge.dart';
 import 'owner_booking_detail_screen.dart';
+import 'owner_schedule_screen.dart';
 import '../../providers/chat_provider.dart';
 import '../../core/widgets/skeleton.dart';
 import '../chat/conversations_screen.dart';
@@ -45,24 +46,41 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
+                // Tiêu đề 1 dòng + nút bên phải; bộ lọc studio xuống dòng riêng.
+                // (Trước đây bộ lọc nằm cùng hàng làm "Lịch đặt" bị ép xuống 2 dòng.)
                 child: Row(
                   children: [
                     const Expanded(
                       child: Text(
                         'Lịch đặt',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppFonts.screenTitle,
                       ),
                     ),
-                    if (studios.length > 1)
-                      _StudioFilter(
-                        value: provider.studioId,
-                        studios: [for (final s in studios) (s.id, s.name)],
-                        onChanged: provider.setStudio,
+                    IconButton(
+                      tooltip: 'Lịch theo ngày',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const OwnerScheduleScreen()),
                       ),
+                      icon: const Icon(Icons.calendar_month_outlined),
+                    ),
                     const _ChatButton(),
                   ],
                 ),
               ),
+              if (studios.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _StudioFilter(
+                      value: provider.studioId,
+                      studios: [for (final s in studios) (s.id, s.name)],
+                      onChanged: provider.setStudio,
+                    ),
+                  ),
+                ),
               TabBar(
                 labelColor: AppColors.textTitle,
                 unselectedLabelColor: AppColors.textFaint,
@@ -346,10 +364,7 @@ class _BookingCard extends StatelessWidget {
                 // Cọc (mô phỏng chuyển khoản): khách báo đã chuyển -> nhắc chủ kiểm tra tài khoản
                 if (b.depositNeedsCheck || b.depositStatus == 'received') ...[
                   const SizedBox(height: 6),
-                  _Chip(
-                    b.depositNeedsCheck ? 'Khách báo đã chuyển cọc — kiểm tra' : 'Đã nhận cọc',
-                    warn: b.depositNeedsCheck,
-                  ),
+                  _Chip(b.depositLabel, warn: b.depositNeedsCheck || b.needsDepositRefund),
                 ],
                 const SizedBox(height: 8),
                 Row(

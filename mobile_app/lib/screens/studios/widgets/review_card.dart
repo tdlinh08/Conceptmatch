@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/review_model.dart';
+import 'owner_reply_box.dart';
 import '../../../core/widgets/app_image.dart';
 
 /// Thẻ 1 đánh giá — dùng chung cho màn chi tiết studio và màn "Tất cả đánh giá".
@@ -99,6 +100,8 @@ class ReviewCard extends StatelessWidget {
               style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
             ),
           ],
+          if ((review.ownerReply ?? '').isNotEmpty)
+            OwnerReplyBox(reply: review.ownerReply!, repliedAt: review.ownerRepliedAt),
         ],
       ),
     );

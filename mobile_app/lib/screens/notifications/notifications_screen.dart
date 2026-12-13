@@ -109,6 +109,7 @@ class _NotificationTile extends StatelessWidget {
         'deposit_claimed' => (Icons.account_balance_outlined, AppColors.statusWarning),
         'deposit_received' => (Icons.verified_rounded, AppColors.statusSuccess),
         'review_new' => (Icons.star_rounded, AppColors.ratingGold),
+        'review_reply' => (Icons.reply_rounded, AppColors.accentText),
         'studio_approved' => (Icons.verified_outlined, AppColors.statusSuccess),
         'studio_rejected' => (Icons.report_gmailerrorred_rounded, AppColors.statusError),
         'report_handled' => (Icons.flag_outlined, AppColors.accentText),

@@ -1,0 +1,53 @@
+// 6E-2 (13/12/2026): chủ studio trả lời đánh giá + xem lịch đặt theo ngày
+import { execSync } from 'node:child_process';
+const API = process.env.API_URL ?? 'http://localhost:3000/api/v1';
+const sql = (q) => execSync(`psql "${process.env.TEST_DATABASE_URL}" -qtAc "${q}"`).toString().trim();
+let pass = 0, fail = 0;
+const ok = (c, n, x = '') => { if (c) { pass++; console.log('  ✔', n); } else { fail++; console.log('  ✘', n, x); } };
+const call = async (m, p, t, b) => { const r = await fetch(API + p, { method: m, headers: { ...(t && { Authorization: `Bearer ${t}` }), ...(b && { 'Content-Type': 'application/json' }) }, body: b ? JSON.stringify(b) : undefined }); let d = null; try { d = await r.json(); } catch {} return { status: r.status, data: d }; };
+const login = async (e, p) => (await call('POST', '/auth/login', null, { email: e, password: p })).data.access_token;
+await call('POST', '/auth/register', null, { full_name: 'Chủ E', email: 'own6e@t.test', password: '12345678', role: 'studio_owner' });
+await call('POST', '/auth/register', null, { full_name: 'Chủ khác', email: 'own6e2@t.test', password: '12345678', role: 'studio_owner' });
+await call('POST', '/auth/register', null, { full_name: 'Khách E', email: 'kh6e@t.test', password: '12345678' });
+const owner = await login('own6e@t.test', '12345678'), other = await login('own6e2@t.test', '12345678');
+const khach = await login('kh6e@t.test', '12345678'), admin = await login('admin@t.test', 'Admin@123');
+const sid = (await call('POST', '/studios', owner, { name: 'Studio Trả Lời', address: '1', district: 'Ba Đình', phone: '0900000777' })).data.id;
+const setId = (await call('POST', `/studios/${sid}/sets`, owner, { name: 'Set 1', capacity: 4, avatar_url: '/uploads/sets/a.jpg' })).data.id;
+const pkg = (await call('POST', `/studios/${sid}/sets/${setId}/packages`, owner, { name: 'G1', duration_minutes: 60, price: 300000, included_people: 2, max_people: 4 })).data.id;
+await call('PATCH', `/admin/studios/${sid}/approve`, admin);
+const D = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10);
+const D2 = new Date(Date.now() + 8 * 86400_000).toISOString().slice(0, 10);
+const book = async (d, h) => (await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkg, start_time: `${d}T${h}:00:00`, num_people: 2 })).data.id;
+const b1 = await book(D, '09'), b2 = await book(D, '14'), b3 = await book(D2, '10');
+
+console.log('1. Lịch đặt theo ngày');
+let r = await call('GET', `/bookings/studio?date=${D}&limit=50`, owner);
+ok(r.status === 200 && r.data.total === 2, `date=${D} -> 2 đơn của ngày đó`, JSON.stringify(r.data?.total));
+ok(r.data.data[0].id === b1 && r.data.data[1].id === b2, 'xếp theo giờ bắt đầu tăng dần');
+r = await call('GET', `/bookings/studio?date=${D2}`, owner);
+ok(r.data.total === 1 && r.data.data[0].id === b3, 'ngày khác -> đúng 1 đơn');
+r = await call('GET', '/bookings/studio?date=13-12-2026', owner);
+ok(r.status === 400, 'date sai định dạng -> 400');
+
+console.log('2. Trả lời đánh giá');
+sql(`UPDATE bookings SET status = 'completed' WHERE id = '${b1}'`);
+r = await call('POST', '/reviews', khach, { booking_id: b1, stars: 5, comment: 'Đẹp lắm' });
+ok(r.status === 201, 'khách đánh giá đơn đã hoàn thành', JSON.stringify(r.data));
+const rid = r.data.id;
+r = await call('PATCH', `/reviews/${rid}/reply`, other, { reply: 'Không phải studio của tôi' });
+ok(r.status === 403, 'chủ studio KHÁC không trả lời được');
+r = await call('PATCH', `/reviews/${rid}/reply`, khach, { reply: 'x' });
+ok(r.status === 403, 'khách không tự trả lời');
+r = await call('PATCH', `/reviews/${rid}/reply`, owner, { reply: '  Cảm ơn bạn đã ghé studio!  ' });
+ok(r.status === 200 && r.data.owner_reply === 'Cảm ơn bạn đã ghé studio!', 'chủ studio trả lời (cắt khoảng trắng)', JSON.stringify(r.data));
+r = await call('GET', `/studios/${sid}/reviews`, null);
+ok(r.data.data[0].owner_reply === 'Cảm ơn bạn đã ghé studio!', 'trang studio công khai hiện câu trả lời');
+r = await call('GET', `/bookings/${b1}`, khach);
+ok(r.data.review.owner_reply === 'Cảm ơn bạn đã ghé studio!', 'chi tiết lịch hẹn của khách có câu trả lời');
+const n = (await call('GET', '/notifications', khach)).data;
+ok(JSON.stringify(n).includes('review_reply'), 'khách nhận thông báo review_reply');
+r = await call('PATCH', `/reviews/${rid}/reply`, owner, { reply: '' });
+ok(r.status === 200 && r.data.owner_reply === null, 'gửi chuỗi rỗng -> xoá câu trả lời');
+
+console.log(`\nKẾT QUẢ: ${pass} đạt, ${fail} lỗi`);
+process.exit(fail ? 1 : 0);

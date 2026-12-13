@@ -11,6 +11,7 @@ import '../bookings/widgets/booking_status_badge.dart';
 import 'widgets/owner_ui.dart';
 import '../report/report_sheet.dart';
 import '../../core/utils/phone_launcher.dart';
+import '../studios/widgets/owner_reply_box.dart';
 
 /// Chi tiết 1 đơn phía chủ studio + các nút xử lý theo trạng thái:
 /// Chờ xác nhận -> Xác nhận (chọn thợ nếu có dịch vụ) / Từ chối (kèm lý do);
@@ -74,6 +75,76 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
       if (mounted) showToast(context, e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Bảng nhập phản hồi cho đánh giá của khách (13/12/2026). Để trống + Lưu = xoá phản hồi.
+  Future<void> _replyReview(BookingDetail b) async {
+    final controller = TextEditingController(text: b.reviewOwnerReply ?? '');
+    final text = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(sheetContext).bottom + 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Trả lời đánh giá', style: AppFonts.sheetTitle),
+            const SizedBox(height: 4),
+            const Text(
+              'Phản hồi hiện công khai ngay dưới đánh giá ở trang studio. Để trống rồi Lưu để xoá.',
+              style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.textBody),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              minLines: 3,
+              maxLines: 6,
+              maxLength: 1000,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(hintText: 'Cảm ơn bạn đã chọn studio...'),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => Navigator.of(sheetContext).pop(controller.text.trim()),
+              child: const Text('Lưu phản hồi'),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Bảng trượt còn đang chạy hiệu ứng đóng -> huỷ controller sau khi đóng hẳn
+    Future.delayed(const Duration(milliseconds: 500), controller.dispose);
+    if (text == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await context.read<OwnerBookingsProvider>().replyReview(b.reviewId!, text);
+      await _load();
+      if (mounted) showToast(context, text.isEmpty ? 'Đã xoá phản hồi' : 'Đã gửi phản hồi');
+    } on OwnerActionException catch (e) {
+      if (mounted) showToast(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Dòng trạng thái cọc; đơn đã huỷ mà đã có tiền cọc -> nhắc hoàn cọc cho khách.
+  static String _depositText(BookingDetail b) {
+    final cancelled = const ['cancelled', 'rejected', 'expired'].contains(b.status);
+    switch (b.depositStatus) {
+      case DepositStatus.received:
+        return cancelled
+            ? 'Đã nhận cọc · lịch đã huỷ — cần liên hệ khách để hoàn cọc'
+            : 'Đã nhận cọc';
+      case DepositStatus.claimed:
+        return cancelled
+            ? 'Khách báo đã chuyển cọc (nội dung ${b.transferNote}) · lịch đã huỷ — kiểm tra tài khoản để hoàn cọc'
+            : 'Khách báo đã chuyển cọc (nội dung ${b.transferNote}) — kiểm tra tài khoản';
+      default:
+        return 'Khách chưa chuyển cọc (nội dung chuyển khoản: ${b.transferNote})';
     }
   }
 
@@ -327,11 +398,7 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
                   : b.depositStatus == DepositStatus.claimed
                       ? Icons.hourglass_top_rounded
                       : Icons.account_balance_outlined,
-              b.depositStatus == DepositStatus.claimed
-                  ? 'Khách báo đã chuyển cọc (nội dung ${b.transferNote}) — kiểm tra tài khoản'
-                  : b.depositStatus == DepositStatus.received
-                      ? 'Đã nhận cọc'
-                      : 'Khách chưa chuyển cọc (nội dung chuyển khoản: ${b.transferNote})',
+              _depositText(b),
             ),
             if (b.depositStatus != DepositStatus.received &&
                 !const ['cancelled', 'rejected', 'expired'].contains(b.status)) ...[
@@ -368,6 +435,21 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
                   style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
                 ),
               ],
+              if ((b.reviewOwnerReply ?? '').isNotEmpty)
+                OwnerReplyBox(
+                  reply: b.reviewOwnerReply!,
+                  repliedAt: b.reviewOwnerRepliedAt,
+                  label: 'Phản hồi của bạn',
+                ),
+              if (!b.reviewHidden && b.reviewId != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : () => _replyReview(b),
+                    icon: const Icon(Icons.reply_rounded, size: 18),
+                    label: Text((b.reviewOwnerReply ?? '').isEmpty ? 'Trả lời đánh giá' : 'Sửa phản hồi'),
+                  ),
+                ),
               if (b.reviewHidden)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),

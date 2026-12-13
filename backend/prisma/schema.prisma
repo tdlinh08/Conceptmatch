@@ -301,6 +301,9 @@ model Review {
   // Admin ẩn đánh giá vi phạm: không hiện công khai, không tính vào điểm trung bình
   is_hidden     Boolean @default(false)
   hidden_reason String?
+  // Chủ studio trả lời đánh giá (13/12/2026): hiện ngay dưới đánh giá ở trang studio
+  owner_reply      String?   @db.VarChar(1000)
+  owner_replied_at DateTime?
   created_at DateTime @default(now())
 
   booking Booking @relation(fields: [booking_id], references: [id])
@@ -481,6 +484,7 @@ enum NotificationType {
   booking_reminder // nhắc khách trước giờ chụp 24 giờ (28/11/2026)
   deposit_claimed  // khách báo đã chuyển cọc -> báo chủ studio (13/12/2026)
   deposit_received // studio xác nhận đã nhận cọc -> báo khách (13/12/2026)
+  review_reply     // chủ studio trả lời đánh giá -> báo khách (13/12/2026)
 }
 
 enum ReportTargetType {

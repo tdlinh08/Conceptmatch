@@ -55,8 +55,26 @@ class OwnerBookingItem {
     this.depositStatus = 'unpaid',
   });
 
+  bool get _isCancelled => const ['cancelled', 'rejected', 'expired'].contains(status);
+
   /// Khách báo đã chuyển cọc, studio chưa xác nhận -> nhắc chủ studio kiểm tra tài khoản
   bool get depositNeedsCheck => depositStatus == 'claimed';
+
+  /// Đơn đã huỷ nhưng studio đã nhận cọc -> cần liên hệ khách để hoàn cọc
+  bool get needsDepositRefund => _isCancelled && depositStatus == 'received';
+
+  /// Nhãn cọc trên thẻ đơn (đơn đã huỷ thì nhắc hoàn cọc / kiểm tra để hoàn)
+  String get depositLabel {
+    if (depositStatus == 'received') {
+      return _isCancelled ? 'Đã nhận cọc · cần hoàn cọc' : 'Đã nhận cọc';
+    }
+    if (depositStatus == 'claimed') {
+      return _isCancelled
+          ? 'Khách báo đã chuyển cọc · kiểm tra để hoàn'
+          : 'Khách báo đã chuyển cọc — kiểm tra';
+    }
+    return 'Chưa chuyển cọc';
+  }
 
   /// Đơn còn hiệu lực nhưng đã qua giờ (studio chưa xử lý).
   bool get isOverdue {

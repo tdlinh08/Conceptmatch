@@ -85,6 +85,34 @@ class OwnerBookingsProvider extends ChangeNotifier {
 
   Future<void> refreshAll() => Future.wait(OwnerBookingTab.values.map(refresh));
 
+  /// Chủ studio trả lời / sửa / xoá (chuỗi rỗng) phản hồi cho 1 đánh giá (13/12/2026).
+  Future<void> replyReview(String reviewId, String reply) async {
+    try {
+      await _api.dio.patch('/reviews/$reviewId/reply', data: {'reply': reply});
+    } catch (e) {
+      throw OwnerActionException(apiErrorMessage(e, fallback: 'Không gửi được phản hồi'));
+    }
+  }
+
+  // ---- Lịch theo ngày (13/12/2026) ----
+
+  /// Mọi đơn có giờ bắt đầu trong [day] (theo studio đang lọc), xếp theo giờ.
+  Future<List<OwnerBookingItem>> fetchDay(DateTime day) async {
+    final date = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    try {
+      final res = await _api.dio.get('/bookings/studio', queryParameters: {
+        'date': date,
+        'limit': 100,
+        if (studioId != null) 'studio_id': studioId,
+      });
+      return ((res.data as Map<String, dynamic>)['data'] as List)
+          .map((e) => OwnerBookingItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      throw OwnerActionException(apiErrorMessage(e, fallback: 'Không tải được lịch trong ngày'));
+    }
+  }
+
   // ---- Chi tiết + đổi trạng thái ----
 
   Future<BookingDetail> fetchDetail(String id) async {

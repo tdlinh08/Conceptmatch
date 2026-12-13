@@ -12,6 +12,7 @@ import '../chat/chat_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
 import 'widgets/deposit_card.dart';
+import '../studios/widgets/owner_reply_box.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/app_image.dart';
 
@@ -260,6 +261,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                             style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
                           ),
                         ],
+                        if ((d.reviewOwnerReply ?? '').isNotEmpty)
+                          OwnerReplyBox(reply: d.reviewOwnerReply!, repliedAt: d.reviewOwnerRepliedAt),
                       ],
                     ),
                   ],

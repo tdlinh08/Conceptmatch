@@ -306,6 +306,8 @@ class BookingDetail {
   final String? reviewComment;
   final String? reviewId;
   final bool reviewHidden; // admin đã ẩn đánh giá vi phạm
+  final String? reviewOwnerReply; // phản hồi của chủ studio (13/12/2026)
+  final DateTime? reviewOwnerRepliedAt;
 
   // Khách đặt (chủ studio xem)
   final String? customerName;
@@ -359,6 +361,8 @@ class BookingDetail {
     this.reviewComment,
     this.reviewId,
     this.reviewHidden = false,
+    this.reviewOwnerReply,
+    this.reviewOwnerRepliedAt,
     this.customerName,
     this.customerEmail,
     this.customerAvatar,
@@ -418,6 +422,8 @@ class BookingDetail {
       reviewComment: review?['comment'] as String?,
       reviewId: review?['id'] as String?,
       reviewHidden: review?['is_hidden'] as bool? ?? false,
+      reviewOwnerReply: review?['owner_reply'] as String?,
+      reviewOwnerRepliedAt: _dateOrNull(review?['owner_replied_at']),
       customerName: (json['customer'] as Map<String, dynamic>?)?['full_name'] as String?,
       customerEmail: (json['customer'] as Map<String, dynamic>?)?['email'] as String?,
       customerAvatar: ApiConstants.mediaUrl(

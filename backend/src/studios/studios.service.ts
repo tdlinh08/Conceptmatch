@@ -606,6 +606,8 @@ export class StudiosService {
           stars: true,
           comment: true,
           created_at: true,
+          owner_reply: true,
+          owner_replied_at: true,
           user: { select: { full_name: true, avatar_url: true } },
         },
       }),

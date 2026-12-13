@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/network/realtime_client.dart';
 import '../../models/notification_model.dart';
 import '../../providers/notifications_provider.dart';
@@ -110,7 +111,12 @@ class _OwnerShellState extends State<OwnerShell> {
 
     return Scaffold(
       body: IndexedStack(index: _index, children: _screens),
-      bottomNavigationBar: NavigationBar(
+      // Đường kẻ mảnh phía trên thanh điều hướng (nền trắng trên nền trắng ngà)
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.outline)),
+        ),
+        child: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
         destinations: [
@@ -156,6 +162,7 @@ class _OwnerShellState extends State<OwnerShell> {
             label: 'Cá nhân',
           ),
         ],
+        ),
       ),
     );
   }

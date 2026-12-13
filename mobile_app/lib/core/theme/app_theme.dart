@@ -347,6 +347,34 @@ class AppTheme {
         ),
       ),
 
+      // Thanh điều hướng của APP CHỦ STUDIO (13/12/2026): nền trắng, mục đang chọn có
+      // viên thuốc tím nhạt + icon tím mận, chữ Roboto 11.5 — đồng bộ với app khách.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 66,
+        indicatorColor: AppColors.surfacePink,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 22,
+            color: states.contains(WidgetState.selected) ? AppColors.nightPlum : AppColors.textFaint,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 11.5,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
+            color: states.contains(WidgetState.selected) ? AppColors.textTitle : AppColors.textFaint,
+          ),
+        ),
+      ),
+      badgeTheme: const BadgeThemeData(
+        backgroundColor: AppColors.nightPlum,
+        textColor: AppColors.onPrimary,
+      ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
         selectedItemColor: AppColors.textTitle,
