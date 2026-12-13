@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../models/owner_studio_model.dart';
 import '../../providers/owner_studios_provider.dart';
 import 'owner_studio_detail_screen.dart';
@@ -152,7 +153,7 @@ class _StudioTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${s.address} · ${s.district}',
+                    Formatters.address(s.address, s.district),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13, color: AppColors.textBody),

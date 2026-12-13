@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/booking_models.dart';
+import '../main/main_shell.dart';
 
 /// Màn báo đặt lịch thành công. Đơn mới luôn ở trạng thái "Chờ xác nhận"
 /// (pending) cho tới khi chủ studio duyệt.
@@ -61,7 +62,8 @@ class BookingSuccessScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Studio sẽ xem và xác nhận lịch của bạn. Bạn có thể theo dõi trạng thái trong mục Lịch hẹn.',
+              'Studio sẽ xem và xác nhận lịch của bạn. Nếu studio chưa phản hồi trong 24 giờ '
+              '(hoặc đã tới giờ chụp), yêu cầu sẽ tự huỷ và bạn sẽ nhận được thông báo.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
             ),
@@ -138,8 +140,20 @@ class BookingSuccessScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 28),
+            // Về khung chính rồi mở thẳng tab Lịch hẹn để theo dõi đơn vừa đặt
             FilledButton(
-              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              onPressed: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                MainShell.tabRequest.value = MainShell.tabBookings;
+              },
+              child: const Text('Xem lịch hẹn của tôi'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                MainShell.tabRequest.value = MainShell.tabHome;
+              },
               child: const Text('Về trang chủ'),
             ),
           ],

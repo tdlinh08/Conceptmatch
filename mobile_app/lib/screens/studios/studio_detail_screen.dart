@@ -16,6 +16,7 @@ import 'widgets/photo_viewer.dart';
 import 'set_detail_screen.dart';
 import '../report/report_sheet.dart';
 import '../../core/utils/maps_launcher.dart';
+import '../../core/utils/phone_launcher.dart';
 import '../map/studio_mini_map.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
@@ -72,8 +73,13 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
     });
 
     final provider = context.read<StudiosProvider>();
-    final detail = await provider.fetchStudioDetail(widget.studioId);
-    final reviews = await provider.fetchReviews(widget.studioId);
+    // Tải chi tiết và đánh giá SONG SONG (trước đây tuần tự -> chờ gấp đôi)
+    final results = await Future.wait([
+      provider.fetchStudioDetail(widget.studioId),
+      provider.fetchReviews(widget.studioId),
+    ]);
+    final detail = results[0] as StudioDetailModel?;
+    final reviews = results[1] as List<ReviewModel>;
 
     if (!mounted) return;
     setState(() {
@@ -99,6 +105,19 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
       );
     }
   }
+
+  Future<void> _call(String phone) async {
+    final ok = await callPhone(phone);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Máy này không gọi được. Số studio: $phone')),
+      );
+    }
+  }
+
+  /// Chỉ tài khoản KHÁCH mới lưu / đặt lịch / nhắn tin được (backend chặn vai trò khác).
+  /// Chủ studio và admin mở màn này để "xem như khách" -> ẩn các nút đó.
+  bool get _isCustomer => context.read<AuthProvider>().currentUser?.role == 'user';
 
   /// Mở màn Đặt lịch; bấm từ một gói cụ thể thì gói đó được chọn sẵn.
   void _onChooseSchedule({String? packageId}) {
@@ -134,6 +153,7 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
 
     final detail = _detail!;
     final isFavorited = context.watch<FavoritesProvider>().isFavorited(detail.id);
+    final isCustomer = context.watch<AuthProvider>().currentUser?.role == 'user';
     final topInset = MediaQuery.paddingOf(context).top;
 
     // Ảnh tối ở đầu màn -> icon thanh trạng thái màu SÁNG; cuộn qua ảnh -> màu TỐI.
@@ -217,14 +237,15 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
-                  _GlassIconButton(
-                    icon: isFavorited ? Icons.favorite : Icons.favorite_border,
-                    tooltip: isFavorited ? 'Bỏ lưu studio' : 'Lưu studio',
-                    onSurface: _pastHero,
-                    highlighted: isFavorited,
-                    onPressed: () =>
-                        context.read<FavoritesProvider>().toggleFavorite(_toSummary(detail)),
-                  ),
+                  if (isCustomer)
+                    _GlassIconButton(
+                      icon: isFavorited ? Icons.favorite : Icons.favorite_border,
+                      tooltip: isFavorited ? 'Bỏ lưu studio' : 'Lưu studio',
+                      onSurface: _pastHero,
+                      highlighted: isFavorited,
+                      onPressed: () =>
+                          context.read<FavoritesProvider>().toggleFavorite(_toSummary(detail)),
+                    ),
                 ],
               ),
             ),
@@ -414,9 +435,15 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
           const SizedBox(height: 6),
           _InfoRow(
             icon: Icons.call_outlined,
+            onTap: () => _call(detail.phone),
+            semanticLabel: 'Gọi studio, số ${detail.phone}',
             child: Text(
               detail.phone,
-              style: const TextStyle(fontSize: 14, color: AppColors.textBody),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.accentText,
+              ),
             ),
           ),
 
@@ -454,27 +481,37 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
             ),
             const SizedBox(height: 10),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _fullAddress(detail),
-                  style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.textBody),
-                ),
-              ),
-              const SizedBox(width: 12),
-              OutlinedButton.icon(
-                onPressed: () => _directions(detail),
-                icon: const Icon(Icons.directions_outlined, size: 18),
-                label: const Text('Chỉ đường'),
-              ),
-            ],
+          // Địa chỉ đã hiện ở đầu trang -> ở đây chỉ còn nút Chỉ đường (không lặp lại)
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _directions(detail),
+              icon: const Icon(Icons.directions_outlined, size: 18),
+              label: const Text('Chỉ đường tới studio'),
+            ),
           ),
 
           if (_selectedSet != null) ...[
             const SizedBox(height: 28),
-            _SectionTitle('Gói thuê', trailing: _selectedSet!.name),
-            const SizedBox(height: 12),
+            const _SectionTitle('Gói thuê'),
+            const SizedBox(height: 10),
+            // Chọn bối cảnh NGAY TẠI ĐÂY để xem gói của bối cảnh đó (trước đây phải bấm
+            // thẻ bối cảnh ở trên -> vừa đổi gói vừa mở màn khác, người dùng không hiểu).
+            if (detail.sets.length > 1) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final set in detail.sets)
+                    ChoiceChip(
+                      label: Text(set.name),
+                      selected: set.id == _selectedSetId,
+                      onSelected: (_) => setState(() => _selectedSetId = set.id),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             if (_selectedSet!.packages.isEmpty)
               const Text(
                 'Bối cảnh này chưa mở nhận đặt lịch. Bạn chọn bối cảnh khác ở trên nhé.',
@@ -486,7 +523,7 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: PackageCard(
                     package: pkg,
-                    onTap: () => _onChooseSchedule(packageId: pkg.id),
+                    onTap: _isCustomer ? () => _onChooseSchedule(packageId: pkg.id) : null,
                   ),
                 ),
             const SizedBox(height: 4),
@@ -571,10 +608,9 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
           final set = sets[index];
           return _SetCard(
             set: set,
-            selected: set.id == _selectedSetId,
+            selected: false,
             onTap: () {
-              // Chọn set (để mục Gói thuê bên dưới đổi theo) rồi mở chi tiết bối cảnh
-              setState(() => _selectedSetId = set.id);
+              // Chỉ mở chi tiết bối cảnh. Đổi gói thuê dùng hàng chip ở mục "Gói thuê".
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => SetDetailScreen(studio: _detail!, set: set),
@@ -674,17 +710,31 @@ class _StudioDetailScreenState extends State<StudioDetailScreen> {
                 ),
                 const SizedBox(width: 8),
               ],
-              FilledButton(
-                onPressed: canBook ? () => _onChooseSchedule() : null,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Chọn lịch'),
-                    SizedBox(width: 6),
-                    Icon(Icons.chevron_right_rounded, size: 20),
-                  ],
+              if (!isCustomer)
+                // Chủ studio / admin đang xem như khách: không đặt được (backend chặn)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Text(
+                    'Bản xem trước',
+                    style: TextStyle(fontSize: 13, color: AppColors.textBody),
+                  ),
+                )
+              else
+                FilledButton(
+                  onPressed: canBook ? () => _onChooseSchedule() : null,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Chọn lịch'),
+                      SizedBox(width: 6),
+                      Icon(Icons.chevron_right_rounded, size: 20),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -836,24 +886,44 @@ class _InfoRow extends StatelessWidget {
   final Color iconColor;
   final Widget child;
 
+  /// Có [onTap] (vd gọi điện) -> cả dòng bấm được, vùng chạm cao tối thiểu 40px.
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
   const _InfoRow({
     required this.icon,
     required this.child,
     this.iconColor = AppColors.textFaint,
+    this.onTap,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 18, color: iconColor),
+          child: Icon(icon, size: 18, color: onTap != null ? AppColors.accentText : iconColor),
         ),
         const SizedBox(width: 8),
         Expanded(child: child),
       ],
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Align(alignment: Alignment.centerLeft, child: row),
+        ),
+      ),
     );
   }
 }

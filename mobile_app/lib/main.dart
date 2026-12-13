@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
@@ -44,6 +45,14 @@ class HanoiPhotoboothApp extends StatelessWidget {
         navigatorKey: appNavigatorKey,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
+        // Giao diện tiếng Việt cho các thành phần có sẵn (trước đây hiện tiếng Anh)
+        locale: const Locale('vi'),
+        supportedLocales: const [Locale('vi'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         builder: (context, child) {
           // AnnotatedRegion: icon thanh trạng thái màu tối (vì nền app sáng),
           // áp dụng cho MỌI màn, kể cả màn không có AppBar như Home.

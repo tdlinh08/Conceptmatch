@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/phone_launcher.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/booking_models.dart';
 import '../../providers/bookings_provider.dart';
 import '../studios/studio_detail_screen.dart';
+import '../../providers/chat_provider.dart';
+import '../chat/chat_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
 import '../../core/widgets/app_image.dart';
@@ -108,6 +111,33 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => StudioDetailScreen(studioId: d.studioId)),
     );
+  }
+
+  bool _openingChat = false;
+
+  /// Nhắn tin với studio của lịch hẹn này (mở hoặc tạo cuộc trò chuyện).
+  Future<void> _openChat(BookingDetail d) async {
+    if (_openingChat) return;
+    setState(() => _openingChat = true);
+    try {
+      final conversation = await context.read<ChatProvider>().openWithStudio(d.studioId);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ChatScreen(conversation: conversation)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e is String ? e : 'Không mở được cuộc trò chuyện, thử lại sau')),
+      );
+    } finally {
+      if (mounted) setState(() => _openingChat = false);
+    }
+  }
+
+  Future<void> _callPhone(String phone) async {
+    final ok = await callPhone(phone);
+    if (!ok) await _copyPhone(phone); // máy không gọi được (vd máy ảo) -> sao chép số
   }
 
   Future<void> _copyPhone(String phone) async {
@@ -266,29 +296,39 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textBody),
                   ),
                   const SizedBox(height: 4),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => _copyPhone(d.studioPhone),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.call_outlined, size: 15, color: AppColors.accentText),
-                          const SizedBox(width: 6),
-                          Text(
-                            d.studioPhone,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.accentText,
-                            ),
+                  // Bấm số -> mở trình gọi điện; biểu tượng bên cạnh -> sao chép số
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => _callPhone(d.studioPhone),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.call_outlined, size: 15, color: AppColors.accentText),
+                              const SizedBox(width: 6),
+                              Text(
+                                d.studioPhone,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.accentText,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          const Icon(Icons.copy_rounded, size: 14, color: AppColors.textFaint),
-                        ],
+                        ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: 'Sao chép số điện thoại',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _copyPhone(d.studioPhone),
+                        icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.textFaint),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -345,6 +385,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Row(
             children: [
+              IconButton.outlined(
+                tooltip: 'Nhắn tin với studio',
+                onPressed: _openingChat ? null : () => _openChat(d),
+                icon: _openingChat
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chat_bubble_outline_rounded),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => _openStudio(d),

@@ -97,9 +97,16 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
   }
 
   /// Mở chi tiết bối cảnh (cần dữ liệu studio đầy đủ để hiện gói thuê + đặt lịch).
+  /// Kết quả đang được mở (đang tải chi tiết studio). Trong lúc này hiện vòng xoay
+  /// trên đúng thẻ đó và bỏ qua mọi lần bấm khác (trước đây bấm 2 lần mở 2 màn).
+  String? _openingSetId;
+
   Future<void> _open(VisualMatch m) async {
+    if (_openingSetId != null) return;
+    setState(() => _openingSetId = m.setId);
     final detail = await context.read<StudiosProvider>().fetchStudioDetail(m.studioId);
     if (!mounted) return;
+    setState(() => _openingSetId = null);
     final set = detail?.sets.where((s) => s.id == m.setId).firstOrNull;
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -267,7 +274,12 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                 childAspectRatio: 0.66,
               ),
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _MatchCard(match: results[i], rank: i + 1, onTap: () => _open(results[i])),
+                (context, i) => _MatchCard(
+                  match: results[i],
+                  rank: i + 1,
+                  busy: _openingSetId == results[i].setId,
+                  onTap: () => _open(results[i]),
+                ),
                 childCount: results.length,
               ),
             ),
@@ -331,7 +343,13 @@ class _MatchCard extends StatelessWidget {
   final VisualMatch match;
   final int rank;
   final VoidCallback onTap;
-  const _MatchCard({required this.match, required this.rank, required this.onTap});
+  final bool busy;
+  const _MatchCard({
+    required this.match,
+    required this.rank,
+    required this.onTap,
+    this.busy = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -374,6 +392,17 @@ class _MatchCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (busy)
+                    const ColoredBox(
+                      color: Color(0x66161018),
+                      child: Center(
+                        child: SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

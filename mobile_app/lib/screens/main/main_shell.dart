@@ -17,6 +17,14 @@ import '../profile/profile_screen.dart';
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
+  /// Màn khác muốn chuyển tab (vd "Xem lịch hẹn" ở màn Đặt lịch thành công):
+  /// `MainShell.tabRequest.value = MainShell.tabBookings;`
+  static final ValueNotifier<int?> tabRequest = ValueNotifier<int?>(null);
+  static const int tabHome = 0;
+  static const int tabSaved = 1;
+  static const int tabBookings = 2;
+  static const int tabProfile = 3;
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
@@ -40,10 +48,19 @@ class _MainShellState extends State<MainShell> {
     _bookingSub = RealtimeClient().bookingChanged.listen((_) {
       if (mounted) context.read<BookingsProvider>().fetchMyBookings();
     });
+    MainShell.tabRequest.addListener(_onTabRequest);
+  }
+
+  void _onTabRequest() {
+    final index = MainShell.tabRequest.value;
+    if (index == null || !mounted) return;
+    MainShell.tabRequest.value = null;
+    _onTabSelected(index);
   }
 
   @override
   void dispose() {
+    MainShell.tabRequest.removeListener(_onTabRequest);
     _bookingSub?.cancel();
     super.dispose();
   }
@@ -69,17 +86,24 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // extendBody: nội dung cuộn chạy ra SAU thanh điều hướng nổi, không bị
-      // cắt ngang thành một dải nền trống. Scaffold tự cộng chiều cao thanh vào
-      // MediaQuery.padding.bottom, nên danh sách trong từng màn phải cộng
-      // khoảng này vào padding đáy (xem bottomInset ở home_screen.dart).
-      extendBody: true,
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: _FloatingNavBar(
-        currentIndex: _currentIndex,
-        onTabSelected: _onTabSelected,
-        onAiPressed: _openAiSearch,
+    // Nút Back của Android: đang ở tab khác -> về tab Khám phá trước, chưa thoát app.
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onTabSelected(0);
+      },
+      child: Scaffold(
+        // extendBody: nội dung cuộn chạy ra SAU thanh điều hướng nổi, không bị
+        // cắt ngang thành một dải nền trống. Scaffold tự cộng chiều cao thanh vào
+        // MediaQuery.padding.bottom, nên danh sách trong từng màn phải cộng
+        // khoảng này vào padding đáy (xem bottomInset ở home_screen.dart).
+        extendBody: true,
+        body: IndexedStack(index: _currentIndex, children: _screens),
+        bottomNavigationBar: _FloatingNavBar(
+          currentIndex: _currentIndex,
+          onTabSelected: _onTabSelected,
+          onAiPressed: _openAiSearch,
+        ),
       ),
     );
   }
@@ -221,8 +245,8 @@ class _NavItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10,
-                  height: 1.2,
+                  fontSize: 11, // 10px quá nhỏ trên máy thật
+                  height: 1.15,
                   color: color,
                   fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                 ),

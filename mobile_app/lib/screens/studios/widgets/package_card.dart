@@ -9,9 +9,10 @@ import '../../../models/studio_detail_model.dart';
 /// Thẻ một gói thuê; bấm vào để sang màn Đặt lịch với gói này được chọn sẵn.
 class PackageCard extends StatelessWidget {
   final RentalPackageModel package;
-  final VoidCallback onTap;
+  /// null = chỉ xem (vd chủ studio xem như khách) -> ẩn mũi tên, không bấm được.
+  final VoidCallback? onTap;
 
-  const PackageCard({super.key, required this.package, required this.onTap});
+  const PackageCard({super.key, required this.package, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +79,8 @@ class PackageCard extends StatelessWidget {
                   color: AppColors.textTitle,
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.textFaint),
+              if (onTap != null)
+                const Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.textFaint),
             ],
           ),
         ),

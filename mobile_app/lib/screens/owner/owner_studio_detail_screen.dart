@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
 import '../../models/owner_studio_model.dart';
 import '../../providers/owner_studios_provider.dart';
 import '../studios/widgets/photo_viewer.dart';
+import '../studios/studio_detail_screen.dart';
 import 'owner_addons_screen.dart';
 import 'owner_sets_screen.dart';
 import 'owner_staff_screen.dart';
@@ -173,6 +175,15 @@ class _OwnerStudioDetailScreenState extends State<OwnerStudioDetailScreen> {
       appBar: AppBar(
         title: Text(s?.name ?? 'Studio'),
         actions: [
+          // Xem trang studio đúng như khách thấy (chỉ studio đang hoạt động mới hiện với khách)
+          if (s != null && s.status == StudioStatus.active)
+            IconButton(
+              tooltip: 'Xem như khách',
+              icon: const Icon(Icons.visibility_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => StudioDetailScreen(studioId: s.id)),
+              ),
+            ),
           if (s != null)
             IconButton(
               tooltip: 'Sửa thông tin',
@@ -227,7 +238,7 @@ class _OwnerStudioDetailScreenState extends State<OwnerStudioDetailScreen> {
                   const SizedBox(height: 10),
                   _InfoCard(
                     rows: [
-                      (Icons.place_outlined, '${s.address}, ${s.district}'),
+                      (Icons.place_outlined, Formatters.address(s.address, s.district)),
                       (
                         s.hasLocation ? Icons.where_to_vote_outlined : Icons.location_off_outlined,
                         s.hasLocation

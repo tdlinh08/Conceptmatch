@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/network/realtime_client.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,6 +23,11 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scroll = ScrollController();
   late final ChatProvider _chat;
   bool _sending = false;
+  bool _hasText = false; // ô nhập trống -> nút Gửi mờ đi
+
+  /// Bàn phím vật lý (máy ảo dùng bàn phím máy tính, bản web, điện thoại cắm bàn phím):
+  /// Enter = gửi, Shift + Enter = xuống dòng.
+  late final FocusNode _inputFocus = FocusNode(onKeyEvent: _onInputKey);
 
   static const _maxLength = 2000;
 
@@ -30,6 +36,10 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _chat = context.read<ChatProvider>();
     _scroll.addListener(_onScroll);
+    _input.addListener(() {
+      final has = _input.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _chat.openConversation(widget.conversation.id);
     });
@@ -39,6 +49,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void dispose() {
     _chat.closeConversation(widget.conversation.id);
     _input.dispose();
+    _inputFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -48,6 +59,20 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 200) {
       _chat.loadMore();
     }
+  }
+
+  KeyEventResult _onInputKey(FocusNode node, KeyEvent event) {
+    final isEnter = event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!isEnter || event is KeyUpEvent) return KeyEventResult.ignored;
+    // Shift + Enter: để ô nhập tự xuống dòng như bình thường
+    if (HardwareKeyboard.instance.isShiftPressed) return KeyEventResult.ignored;
+    // Đang gõ tiếng Việt (Telex/VNI còn gạch chân chữ đang ghép) -> Enter để chốt chữ, chưa gửi
+    if (_input.value.composing.isValid && !_input.value.composing.isCollapsed) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _send();
+    return KeyEventResult.handled; // chặn cả KeyRepeat để giữ phím không chèn dòng mới
   }
 
   Future<void> _send() async {
@@ -220,27 +245,37 @@ class _ChatScreenState extends State<ChatScreen> {
             Expanded(
               child: TextField(
                 controller: _input,
+                focusNode: _inputFocus,
                 minLines: 1,
                 maxLines: 5,
                 maxLength: _maxLength,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   hintText: 'Nhập tin nhắn…',
                   counterText: '',
                   isDense: true,
                 ),
-                onSubmitted: (_) => _send(),
               ),
             ),
             const SizedBox(width: 8),
+            // Nút gửi màu tím mận (màu nhấn) thay vì đen; ô trống thì mờ đi
             IconButton.filled(
-              tooltip: 'Gửi',
-              onPressed: _sending ? null : _send,
+              tooltip: 'Gửi (Enter)',
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.nightPlum,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppColors.surfaceMuted,
+                disabledForegroundColor: AppColors.textFaint,
+                fixedSize: const Size(44, 44),
+              ),
+              onPressed: _sending || !_hasText ? null : _send,
               icon: _sending
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.nightPlum),
                     )
                   : const Icon(Icons.send_rounded),
             ),
@@ -303,7 +338,7 @@ class _Bubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 3),
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
         decoration: BoxDecoration(
-          color: mine ? AppColors.primary : AppColors.surface,
+          color: mine ? AppColors.nightPlum : AppColors.surface, // tin của mình: tím mận, đồng màu nút Gửi
           border: mine ? null : Border.all(color: AppColors.outline),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),

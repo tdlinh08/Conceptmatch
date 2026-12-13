@@ -46,4 +46,13 @@ class Formatters {
       value is num ? value.toDouble() : double.parse(value.toString());
 
   static double? moneyOrNull(Object? value) => value == null ? null : money(value);
+
+  /// "123 Đường Láng, Đống Đa" + quận "Đống Đa" -> không ghép quận lần nữa
+  /// (trước đây hiện "…, Đống Đa, Đống Đa" / "… · Hai Bà Trưng · Hai Bà Trưng").
+  static String address(String address, String district) {
+    final a = address.trim();
+    final d = district.trim();
+    if (d.isEmpty || a.toLowerCase().contains(d.toLowerCase())) return a;
+    return '$a, $d';
+  }
 }
