@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { PushModule } from './push/push.module';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -44,6 +45,7 @@ import { RolesGuard } from './auth/guards/roles.guard';
     ReportsModule,
     MailModule,
     RealtimeModule,
+    PushModule, // thông báo đẩy Firebase (28/11/2026)
   ],
   controllers: [AppController],
   providers: [

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { PushService } from '../push/push.service';
 
 /** Giờ hiển thị trong nội dung thông báo: "09:30 11/11" (giờ máy chủ = giờ VN). */
 export function shortTime(d: Date): string {
@@ -19,6 +20,7 @@ export class NotificationsService {
   constructor(
     private prisma: PrismaService,
     private realtime: RealtimeService,
+    private push: PushService,
   ) {}
 
   /**
@@ -52,6 +54,17 @@ export class NotificationsService {
         },
       });
       this.realtime.emitToUsers([data.recipientId], 'notification_created', n);
+      // Thông báo đẩy ra màn hình điện thoại (kể cả khi app đã đóng) — không chờ kết quả
+      void this.push.sendToUser(data.recipientId, {
+        title: n.title,
+        body: n.body,
+        data: {
+          kind: 'notification',
+          notification_id: n.id,
+          type: n.type,
+          ref_id: n.ref_id ?? '',
+        },
+      });
     } catch {
       // bỏ qua có chủ đích
     }

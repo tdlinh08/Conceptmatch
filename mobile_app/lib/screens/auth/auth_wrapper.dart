@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/network/realtime_client.dart';
+import '../../core/push/push_messaging.dart';
+import '../../core/app_navigator.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
 import 'login_screen.dart';
 import '../main/main_shell.dart';
 import '../owner/owner_shell.dart';
 import '../admin/admin_shell.dart';
+import '../chat/conversations_screen.dart';
+import '../notifications/notifications_screen.dart';
 
 /// Widget gốc quyết định hiển thị màn hình nào dựa theo trạng thái đăng nhập.
 /// Đặt làm `home` của MaterialApp thay vì chỉ định thẳng LoginScreen, để tự
@@ -67,8 +71,21 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
       } else {
         RealtimeClient().connect();
         chat.start(id);
+        // Thông báo đẩy: gửi token của máy lên backend (28/11/2026)
+        PushMessaging.registerForUser(onOpen: _openFromPush);
       }
     });
+  }
+
+  /// Người dùng bấm vào 1 thông báo đẩy -> mở màn tương ứng.
+  /// Tin nhắn -> danh sách hội thoại; còn lại -> màn Thông báo (bấm tiếp để vào đúng đơn).
+  static void _openFromPush(Map<String, dynamic> data) {
+    final nav = appNavigatorKey.currentState;
+    if (nav == null) return;
+    final screen = data['kind'] == 'chat'
+        ? const ConversationsScreen()
+        : const NotificationsScreen();
+    nav.push(MaterialPageRoute(builder: (_) => screen));
   }
 
   @override

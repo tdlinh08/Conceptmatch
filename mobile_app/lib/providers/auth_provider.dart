@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../models/user_model.dart';
+import '../core/push/push_messaging.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
 
@@ -180,6 +181,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Huỷ token thông báo đẩy TRƯỚC khi xoá token đăng nhập (còn quyền gọi API)
+    await PushMessaging.unregister();
     try {
       await _apiClient.dio.post('/auth/logout');
     } catch (_) {

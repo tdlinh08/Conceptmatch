@@ -27,6 +27,7 @@ model User {
   reviews       Review[]
   conversations Conversation[]
   notifications Notification[]
+  device_tokens DeviceToken[]
   messages      Message[]
   audit_logs    AuditLog[]
   view_histories ViewHistory[]
@@ -341,6 +342,23 @@ model Notification {
 
   @@index([recipient_id])
   @@map("notifications")
+}
+
+/// Mã thiết bị nhận thông báo đẩy (Firebase Cloud Messaging) — 28/11/2026.
+/// Một người dùng có thể đăng nhập nhiều máy -> nhiều token. Token do Firebase cấp,
+/// duy nhất trên toàn hệ thống; nếu cùng máy đổi tài khoản thì token chuyển sang người mới.
+model DeviceToken {
+  id         String   @id @default(uuid())
+  user_id    String
+  token      String   @unique @db.VarChar(512)
+  platform   String   @db.VarChar(20) // android | ios | web
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("device_tokens")
 }
 
 model AuditLog {

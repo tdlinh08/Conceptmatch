@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { MESSAGE_MAX_LENGTH } from './dto/send-message.dto';
+import { PushService } from '../push/push.service';
 
 /** Thông tin cần để dựng 1 dòng trong danh sách hội thoại. */
 const conversationInclude = {
@@ -66,6 +67,7 @@ export class ConversationsService {
   constructor(
     private prisma: PrismaService,
     private realtime: RealtimeService,
+    private push: PushService,
   ) {}
 
   /** Khách bấm "Nhắn tin" ở trang studio: lấy hội thoại cũ hoặc tạo mới. */
@@ -254,7 +256,61 @@ export class ConversationsService {
       'message_received',
       message,
     );
+    void this.pushNewMessage(conv, senderId, content);
     return message;
+  }
+
+  /**
+   * Thông báo đẩy "tin nhắn mới" cho phía bên kia (28/11/2026).
+   * Khách nhắn -> chủ studio thấy tên khách; chủ studio nhắn -> khách thấy tên studio.
+   */
+  private async pushNewMessage(
+    conv: {
+      id: string;
+      user_id: string;
+      studio_id: string;
+      studio: { owner_id: string };
+    },
+    senderId: string,
+    content: string,
+  ) {
+    try {
+      await this.sendChatPush(conv, senderId, content);
+    } catch {
+      // Thông báo đẩy hỏng không được làm hỏng việc gửi tin (đã lưu + đã phát socket)
+    }
+  }
+
+  private async sendChatPush(
+    conv: {
+      id: string;
+      user_id: string;
+      studio_id: string;
+      studio: { owner_id: string };
+    },
+    senderId: string,
+    content: string,
+  ) {
+    const fromCustomer = senderId === conv.user_id;
+    const recipientId = fromCustomer ? conv.studio.owner_id : conv.user_id;
+    const title = fromCustomer
+      ? (
+          await this.prisma.user.findUnique({
+            where: { id: senderId },
+            select: { full_name: true },
+          })
+        )?.full_name
+      : (
+          await this.prisma.studio.findUnique({
+            where: { id: conv.studio_id },
+            select: { name: true },
+          })
+        )?.name;
+    await this.push.sendToUser(recipientId, {
+      title: title ?? 'Tin nhắn mới',
+      body: content.length > 120 ? `${content.slice(0, 117)}...` : content,
+      data: { kind: 'chat', conversation_id: conv.id },
+    });
   }
 
   // Dùng bởi ChatGateway để kiểm tra quyền vào phòng hội thoại

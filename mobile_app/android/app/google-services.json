@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "978885859841",
+    "project_id": "hanoi-photobooth",
+    "storage_bucket": "hanoi-photobooth.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:978885859841:android:978d7e070372ac2b18fe00",
+        "android_client_info": {
+          "package_name": "com.example.mobile_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_kkSGG8pPGzp06NuCfjkTd7TvNRiM6ms"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

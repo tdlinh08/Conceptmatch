@@ -13,8 +13,12 @@ import 'providers/owner_studios_provider.dart';
 import 'providers/owner_bookings_provider.dart';
 import 'providers/admin_provider.dart';
 import 'providers/chat_provider.dart';
+import 'core/app_navigator.dart';
+import 'core/push/push_messaging.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PushMessaging.init(); // Firebase chưa cấu hình -> tự tắt, app vẫn chạy
   runApp(const HanoiPhotoboothApp());
 }
 
@@ -37,6 +41,7 @@ class HanoiPhotoboothApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'Hanoi Photobooth',
+        navigatorKey: appNavigatorKey,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         builder: (context, child) {
