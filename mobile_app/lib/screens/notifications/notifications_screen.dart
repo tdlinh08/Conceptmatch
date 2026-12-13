@@ -106,6 +106,8 @@ class _NotificationTile extends StatelessWidget {
         'booking_completed' => (Icons.photo_camera_outlined, AppColors.accentText),
         'booking_expired' => (Icons.timer_off_outlined, AppColors.textFaint),
         'booking_reminder' => (Icons.alarm_rounded, AppColors.accentText),
+        'deposit_claimed' => (Icons.account_balance_outlined, AppColors.statusWarning),
+        'deposit_received' => (Icons.verified_rounded, AppColors.statusSuccess),
         'review_new' => (Icons.star_rounded, AppColors.ratingGold),
         'studio_approved' => (Icons.verified_outlined, AppColors.statusSuccess),
         'studio_rejected' => (Icons.report_gmailerrorred_rounded, AppColors.statusError),

@@ -19,7 +19,7 @@ const mk = async (t, name, tag, district) => {
 };
 const A = await mk(owner, 'TK Một', 'vintage', 'Ba Đình');
 const B = await mk(other, 'TK Hai', 'hàn quốc', 'Cầu Giấy');
-const book = async (s, h) => (await call('POST', '/bookings', khach, { package_id: s.pkg, start_time: `2026-12-15T${h}:00:00`, num_people: 2 })).data.id;
+const book = async (s, h) => (await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: s.pkg, start_time: `2026-12-15T${h}:00:00`, num_people: 2 })).data.id;
 const a1 = await book(A, '09'), a2 = await book(A, '11'), a3 = await book(A, '13'), b1 = await book(B, '09');
 const done = async (t, id) => { for (const st of ['confirmed', 'checked_in', 'completed']) await call('PATCH', `/bookings/${id}/status`, t, { status: st }); };
 await done(owner, a1); await done(owner, a2); await done(other, b1);

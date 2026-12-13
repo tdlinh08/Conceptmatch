@@ -14,6 +14,8 @@ model User {
   password_hash String?    @db.VarChar(255)
   google_id     String?    @unique @db.VarChar(100)
   avatar_url    String?
+  // Số điện thoại liên hệ của khách (bắt buộc khi đặt lịch, tự điền lại lần sau) — 13/12/2026
+  phone         String?    @db.VarChar(20)
   // Lưu bcrypt-hash của refresh token hiện hành (không lưu token gốc).
   // Dùng để: (1) xác thực khi refresh access token, (2) thu hồi khi logout (set về null).
   refresh_token_hash String? @db.VarChar(255)
@@ -61,6 +63,11 @@ model Studio {
   evening_start_time    String @default("18:00") @db.VarChar(5)
   evening_surcharge_pct Int    @default(0)
   weekend_surcharge_pct Int    @default(0)
+  // Tài khoản nhận cọc (mô phỏng chuyển khoản, 13/12/2026). bank_code là mã ngân hàng
+  // theo VietQR (vd "VCB", "MB", "TCB") để app tạo mã QR; để trống = chỉ hiện số tài khoản.
+  bank_code         String? @db.VarChar(20)
+  bank_account_no   String? @db.VarChar(30)
+  bank_account_name String? @db.VarChar(100)
   // Chữ dùng để tìm kiếm: tên + quận + địa chỉ + tên set + concept, đã BỎ DẤU + chữ thường
   // (src/common/search-text.ts). Cập nhật mỗi khi sửa studio / set.
   search_text  String?
@@ -256,6 +263,13 @@ model Booking {
   status         BookingStatus @default(pending)
   special_note   String?
   cancel_reason  String?
+  // SĐT khách để studio gọi khi cần (snapshot lúc đặt) — 13/12/2026
+  contact_phone  String?       @db.VarChar(20)
+  // Cọc 30% MÔ PHỎNG chuyển khoản: khách bấm "Tôi đã chuyển" -> claimed,
+  // chủ studio kiểm tra tài khoản rồi bấm "Đã nhận cọc" -> received. Không có cổng thanh toán.
+  deposit_status      DepositStatus @default(unpaid)
+  deposit_claimed_at  DateTime?
+  deposit_received_at DateTime?
   // Thời điểm đã gửi thông báo nhắc lịch (null = chưa nhắc) -> mỗi đơn chỉ nhắc 1 lần
   reminder_sent_at DateTime?
   created_at     DateTime      @default(now())
@@ -436,6 +450,12 @@ enum AddonUnit {
   per_person  // theo người (nhân số người)
 }
 
+enum DepositStatus {
+  unpaid   // chưa chuyển cọc
+  claimed  // khách báo đã chuyển khoản, chờ studio kiểm tra
+  received // studio xác nhận đã nhận cọc
+}
+
 enum BookingStatus {
   pending
   confirmed
@@ -459,6 +479,8 @@ enum NotificationType {
   report_handled // báo cáo vi phạm đã được admin xử lý -> báo người gửi (07/11/2026)
   booking_expired  // đơn chờ quá hạn bị hệ thống tự huỷ -> báo khách + chủ studio (28/11/2026)
   booking_reminder // nhắc khách trước giờ chụp 24 giờ (28/11/2026)
+  deposit_claimed  // khách báo đã chuyển cọc -> báo chủ studio (13/12/2026)
+  deposit_received // studio xác nhận đã nhận cọc -> báo khách (13/12/2026)
 }
 
 enum ReportTargetType {

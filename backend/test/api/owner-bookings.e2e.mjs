@@ -14,7 +14,7 @@ const setId = (await call('POST', `/studios/${sid}/sets`, owner, { name: 'Set 1'
 const pkg = (await call('POST', `/studios/${sid}/sets/${setId}/packages`, owner, { name: 'G1', duration_minutes: 60, price: 250000, included_people: 2, max_people: 4 })).data.id;
 await call('PATCH', `/admin/studios/${sid}/approve`, admin);
 const D = '2026-12-10';
-const book = async (h) => (await call('POST', '/bookings', khach, { package_id: pkg, start_time: `${D}T${h}:00:00`, num_people: 2 })).data.id;
+const book = async (h) => (await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkg, start_time: `${D}T${h}:00:00`, num_people: 2 })).data.id;
 const b1 = await book('09'), b2 = await book('11'), b3 = await book('13'), b4 = await book('15');
 await call('PATCH', `/bookings/${b2}/status`, owner, { status: 'confirmed' });
 await call('PATCH', `/bookings/${b3}/status`, owner, { status: 'rejected', cancel_reason: 'Bảo trì' });

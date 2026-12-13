@@ -253,6 +253,10 @@ class OwnerStudioDetail {
   final String eveningStartTime;
   final int eveningSurchargePct;
   final int weekendSurchargePct;
+  // Tài khoản nhận cọc (mô phỏng chuyển khoản, 13/12/2026)
+  final String? bankCode;
+  final String? bankAccountNo;
+  final String? bankAccountName;
   final List<OwnerStudioImage> images;
   final List<OwnerSet> sets;
   final List<OwnerStaff> staff;
@@ -274,6 +278,9 @@ class OwnerStudioDetail {
     required this.eveningStartTime,
     required this.eveningSurchargePct,
     required this.weekendSurchargePct,
+    this.bankCode,
+    this.bankAccountNo,
+    this.bankAccountName,
     required this.images,
     required this.sets,
     required this.staff,
@@ -322,6 +329,9 @@ class OwnerStudioDetail {
       eveningStartTime: json['evening_start_time'] as String? ?? '18:00',
       eveningSurchargePct: json['evening_surcharge_pct'] as int? ?? 0,
       weekendSurchargePct: json['weekend_surcharge_pct'] as int? ?? 0,
+      bankCode: json['bank_code'] as String?,
+      bankAccountNo: json['bank_account_no'] as String?,
+      bankAccountName: json['bank_account_name'] as String?,
       images: (json['images'] as List? ?? const [])
           .map((e) => OwnerStudioImage.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -352,6 +362,10 @@ class StudioFormData {
   final int weekendSurchargePct;
   final double? latitude; // null cả 2 = chưa ghim / xoá ghim
   final double? longitude;
+  // Tài khoản nhận cọc: chuỗi rỗng = xoá
+  final String bankCode;
+  final String bankAccountNo;
+  final String bankAccountName;
 
   const StudioFormData({
     required this.name,
@@ -366,6 +380,9 @@ class StudioFormData {
     required this.weekendSurchargePct,
     this.latitude,
     this.longitude,
+    this.bankCode = '',
+    this.bankAccountNo = '',
+    this.bankAccountName = '',
   });
 
   Map<String, dynamic> toJson() => {
@@ -382,5 +399,8 @@ class StudioFormData {
         // Luôn gửi cả 2 (null = xoá ghim) — backend yêu cầu đi theo cặp
         'latitude': latitude,
         'longitude': longitude,
+        'bank_code': bankCode,
+        'bank_account_no': bankAccountNo,
+        'bank_account_name': bankAccountName,
       };
 }

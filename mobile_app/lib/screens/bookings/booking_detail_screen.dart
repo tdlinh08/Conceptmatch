@@ -11,6 +11,7 @@ import '../../providers/chat_provider.dart';
 import '../chat/chat_screen.dart';
 import 'review_sheet.dart';
 import 'widgets/booking_status_badge.dart';
+import 'widgets/deposit_card.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/app_image.dart';
 
@@ -55,6 +56,26 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     return null;
   }
 
+  bool _claiming = false;
+
+  /// Khách bấm "Tôi đã chuyển khoản" (mô phỏng, không trừ tiền thật).
+  Future<void> _claimDeposit(BookingDetail d) async {
+    setState(() => _claiming = true);
+    try {
+      await context.read<BookingsProvider>().claimDeposit(d.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã báo studio. Studio sẽ kiểm tra và xác nhận đã nhận cọc.')),
+      );
+      await _load();
+    } on BookingException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _claiming = false);
+    }
+  }
+
   Future<void> _confirmCancel(BookingDetail d) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -64,7 +85,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         title: const Text('Huỷ lịch này?'),
         content: Text(
           'Lịch tại ${d.studioName} lúc ${_timeRange(d.startTime, d.endTime)}, ${_dateLabel(d.startTime)} sẽ bị huỷ. '
-          'Bạn không thể hoàn tác.',
+          'Bạn không thể hoàn tác.'
+          '${d.depositStatus != DepositStatus.unpaid ? '\n\nBạn đã chuyển cọc: hãy nhắn tin với studio để được hoàn cọc theo chính sách của studio.' : ''}',
           style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
         ),
         actions: [
@@ -198,6 +220,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ],
                   const SizedBox(height: 12),
                   _buildPayment(d),
+                  const SizedBox(height: 12),
+                  DepositCard(detail: d, busy: _claiming, onClaim: () => _claimDeposit(d)),
+                  if (d.status == 'confirmed') ...[
+                    const SizedBox(height: 12),
+                    _CancelPolicyNote(detail: d),
+                  ],
                   if (d.specialNote != null && d.specialNote!.trim().isNotEmpty) ...[
                     const SizedBox(height: 12),
                     _Card(
@@ -367,7 +395,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
 
   /// Thanh thao tác dưới cùng, đổi theo trạng thái đơn.
   Widget? _buildActions(BookingDetail d, BookingSummary? summary) {
-    final canCancel = d.status == 'pending';
+    // Quy định từ backend: chờ xác nhận, hoặc đã xác nhận mà còn >= 24 giờ trước giờ chụp
+    final canCancel = d.canCancel;
     final canReview = d.status == 'completed' && !d.hasReview && summary != null;
 
     return Container(
@@ -777,6 +806,33 @@ class _ErrorView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ghi chú quy định tự huỷ cho đơn ĐÃ XÁC NHẬN (13/12/2026).
+class _CancelPolicyNote extends StatelessWidget {
+  final BookingDetail detail;
+  const _CancelPolicyNote({required this.detail});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = detail;
+    final deadline = d.cancelDeadline;
+    final text = d.canCancel && deadline != null
+        ? 'Bạn có thể tự huỷ lịch trước ${_two(deadline.hour)}:${_two(deadline.minute)} '
+            'ngày ${deadline.day}/${deadline.month} (${d.cancelMinHours} giờ trước giờ chụp).'
+        : 'Đã quá hạn tự huỷ (${d.cancelMinHours} giờ trước giờ chụp). '
+            'Nếu cần đổi hoặc huỷ lịch, bạn nhắn tin với studio nhé.';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textFaint),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(text, style: const TextStyle(fontSize: 12.5, height: 1.5, color: AppColors.textBody)),
+        ),
+      ],
     );
   }
 }

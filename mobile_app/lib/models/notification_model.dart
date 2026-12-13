@@ -19,7 +19,8 @@ class AppNotification {
   });
 
   /// Thông báo gắn với 1 đơn đặt lịch -> bấm vào mở "Chi tiết lịch hẹn".
-  bool get opensBooking => refId != null && (type.startsWith('booking_') || type == 'review_new');
+  bool get opensBooking =>
+      refId != null && (type.startsWith('booking_') || type.startsWith('deposit_') || type == 'review_new');
 
   AppNotification copyWith({bool? isRead}) => AppNotification(
         id: id,

@@ -8,6 +8,7 @@ import '../../models/booking_models.dart';
 import '../../models/studio_detail_model.dart';
 import '../../providers/bookings_provider.dart';
 import '../../core/widgets/skeleton.dart';
+import 'booking_review_screen.dart';
 import 'booking_success_screen.dart';
 
 /// Màn chọn lịch theo GÓI: chọn set -> gói -> số người -> ngày -> giờ bắt đầu -> đặt.
@@ -29,7 +30,12 @@ class BookingScreen extends StatefulWidget {
 }
 
 class _BookingScreenState extends State<BookingScreen> {
-  static const int _daysAhead = 14; // cho chọn trong 14 ngày tới
+  // Backend nhận đặt trước tối đa 60 ngày. Dải ngày cuộn ngang đủ 60 ngày, kèm nút
+  // mở lịch tháng để nhảy nhanh tới ngày xa (13/12/2026; trước đây chỉ 14 ngày).
+  static const int _daysAhead = 60;
+  static const double _dayWidth = 52;
+  static const double _dayGap = 8;
+  final _dateStrip = ScrollController();
   static const double _depositRatio = 0.3; // khớp DEPOSIT_RATIO trong backend
 
   late StudioSetModel _set;
@@ -85,6 +91,7 @@ class _BookingScreenState extends State<BookingScreen> {
   @override
   void dispose() {
     _noteController.dispose();
+    _dateStrip.dispose();
     _peopleDebounce?.cancel();
     super.dispose();
   }
@@ -184,42 +191,77 @@ class _BookingScreenState extends State<BookingScreen> {
     _loadSlots();
   }
 
+  /// Mở lịch tháng (tiếng Việt) để chọn ngày xa, rồi cuộn dải ngày tới đúng ngày đó.
+  Future<void> _pickDateFromCalendar() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: _daysAhead - 1)),
+      helpText: 'Chọn ngày chụp',
+      cancelText: 'Đóng',
+      confirmText: 'Chọn',
+    );
+    if (picked == null || !mounted) return;
+    _onSelectDate(picked);
+    final index = picked.difference(today).inDays;
+    if (_dateStrip.hasClients) {
+      final target = (index * (_dayWidth + _dayGap) - 40)
+          .clamp(0.0, _dateStrip.position.maxScrollExtent)
+          .toDouble();
+      _dateStrip.animateTo(target, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    }
+  }
+
+  /// Bấm "Tiếp tục" -> màn XEM LẠI ĐƠN (bảng giá chi tiết + SĐT) rồi mới gửi.
   Future<void> _submit() async {
     final slot = _selectedSlot;
     if (slot == null || _submitting || _loadingSlots) return;
     FocusScope.of(context).unfocus();
-    setState(() => _submitting = true);
-
-    try {
-      final booking = await context.read<BookingsProvider>().createBooking(
-            packageId: _package.id,
-            date: _date,
-            startTime: slot.start,
-            numPeople: _people,
-            addonIds: _addonByRole.values.toList(),
-            note: _noteController.text,
-          );
-      if (!mounted) return;
+    final addons = [
+      for (final a in widget.studio.addons)
+        if (_addonByRole[a.role] == a.id) a,
+    ];
+    setState(() => _submitting = true); // chặn bấm 2 lần mở 2 màn xem lại
+    final result = await Navigator.of(context).push<BookingReviewResult>(
+      MaterialPageRoute(
+        builder: (_) => BookingReviewScreen(
+          studio: widget.studio,
+          set: _set,
+          package: _package,
+          date: _date,
+          slot: slot,
+          people: _people,
+          addons: addons,
+          addonsAmount: _availability?.addonsAmount ?? 0.0,
+          note: _noteController.text,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _submitting = false);
+    if (result == null) return;
+    final created = result.booking;
+    if (created != null) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => BookingSuccessScreen(
-            booking: booking,
+            booking: created,
             studioName: widget.studio.name,
             setName: _set.name,
           ),
         ),
       );
-    } on BookingException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      // Khung giờ vừa bị người khác đặt mất -> tải lại lịch trống cho đúng.
-      if (e.isSlotTaken) {
-        setState(() => _selectedStart = null);
-        _loadSlots();
-      }
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      return;
     }
+    // Giờ vừa bị người khác đặt -> báo và tải lại lịch trống
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(result.slotTakenMessage ?? 'Khung giờ vừa có người đặt')),
+    );
+    setState(() => _selectedStart = null);
+    _loadSlots();
   }
 
   // ===========================================================================
@@ -309,6 +351,13 @@ class _BookingScreenState extends State<BookingScreen> {
               Text(
                 'Tháng ${_date.month}/${_date.year}',
                 style: const TextStyle(fontSize: 13, color: AppColors.textBody),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Chọn ngày trên lịch',
+                visualDensity: VisualDensity.compact,
+                onPressed: _pickDateFromCalendar,
+                icon: const Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.accentText),
               ),
             ],
           ),
@@ -424,10 +473,11 @@ class _BookingScreenState extends State<BookingScreen> {
     return SizedBox(
       height: 72,
       child: ListView.separated(
+        controller: _dateStrip,
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: _daysAhead,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: _dayGap),
         itemBuilder: (context, i) {
           final day = today.add(Duration(days: i));
           final selected = DateUtils.isSameDay(day, _date);
@@ -447,12 +497,16 @@ class _BookingScreenState extends State<BookingScreen> {
                 borderRadius: BorderRadius.circular(22),
                 onTap: () => _onSelectDate(day),
                 child: SizedBox(
-                  width: 52,
+                  width: _dayWidth,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        i == 0 ? 'Nay' : weekdays[day.weekday - 1],
+                        i == 0
+                            ? 'Nay'
+                            : day.day == 1
+                                ? 'Th${day.month}' // ngày đầu tháng mới: nhắc đã sang tháng
+                                : weekdays[day.weekday - 1],
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -610,7 +664,7 @@ class _BookingScreenState extends State<BookingScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                       )
-                    : const Text('Đặt lịch'),
+                    : const Text('Tiếp tục'),
               ),
             ],
           ),

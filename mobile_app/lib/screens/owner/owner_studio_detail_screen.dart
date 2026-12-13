@@ -263,6 +263,12 @@ class _OwnerStudioDetailScreenState extends State<OwnerStudioDetailScreen> {
                             ? 'Phụ thu +${s.weekendSurchargePct}% thứ 7, chủ nhật'
                             : 'Không phụ thu cuối tuần',
                       ),
+                      (
+                        Icons.account_balance_outlined,
+                        (s.bankAccountNo ?? '').isEmpty
+                            ? 'Chưa có tài khoản nhận cọc — bấm Sửa để thêm'
+                            : 'Nhận cọc: ${[s.bankCode, s.bankAccountNo, s.bankAccountName].where((x) => (x ?? '').isNotEmpty).join(' · ')}',
+                      ),
                     ],
                   ),
                   if ((s.description ?? '').trim().isNotEmpty) ...[

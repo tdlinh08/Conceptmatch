@@ -118,6 +118,22 @@ const toSetWithPackages = (set: SetWithPackages) => ({
   packages: set.packages.map(toPackage),
 });
 
+/** Ô tài khoản nhận cọc để trống ("") -> lưu null (xoá thông tin cũ). */
+function emptyBankToNull(dto: {
+  bank_code?: string;
+  bank_account_no?: string;
+  bank_account_name?: string;
+}) {
+  const clean = (v?: string) => (v === undefined ? undefined : v.trim() === '' ? null : v.trim());
+  return {
+    ...(dto.bank_code !== undefined && { bank_code: clean(dto.bank_code)?.toUpperCase() ?? null }),
+    ...(dto.bank_account_no !== undefined && { bank_account_no: clean(dto.bank_account_no) }),
+    ...(dto.bank_account_name !== undefined && {
+      bank_account_name: clean(dto.bank_account_name)?.toUpperCase() ?? null,
+    }),
+  };
+}
+
 @Injectable()
 export class StudiosService {
   constructor(
@@ -281,6 +297,7 @@ export class StudiosService {
     return this.prisma.studio.create({
       data: {
         ...dto,
+        ...emptyBankToNull(dto),
         owner_id: ownerId,
         status: 'pending', // Luôn tạo ở trạng thái chờ duyệt, Admin phê duyệt sau
         search_text: normalizeSearch([dto.name, dto.district, dto.address].join(' ')),
@@ -297,6 +314,7 @@ export class StudiosService {
       where: { id },
       data: {
         ...dto,
+        ...emptyBankToNull(dto),
         // Bị từ chối -> chủ studio sửa lại thông tin -> tự động gửi duyệt lại
         ...(studio.status === 'rejected' && { status: 'pending', reject_reason: null }),
       },

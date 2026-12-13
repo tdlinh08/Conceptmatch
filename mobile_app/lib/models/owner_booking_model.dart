@@ -31,6 +31,10 @@ class OwnerBookingItem {
   final String? cancelReason;
   final List<BookingAddonLine> addons;
 
+  /// 13/12/2026: SĐT khách + trạng thái cọc (unpaid | claimed | received)
+  final String? contactPhone;
+  final String depositStatus;
+
   OwnerBookingItem({
     required this.id,
     required this.studioId,
@@ -47,7 +51,12 @@ class OwnerBookingItem {
     this.specialNote,
     this.cancelReason,
     required this.addons,
+    this.contactPhone,
+    this.depositStatus = 'unpaid',
   });
+
+  /// Khách báo đã chuyển cọc, studio chưa xác nhận -> nhắc chủ studio kiểm tra tài khoản
+  bool get depositNeedsCheck => depositStatus == 'claimed';
 
   /// Đơn còn hiệu lực nhưng đã qua giờ (studio chưa xử lý).
   bool get isOverdue {
@@ -85,6 +94,8 @@ class OwnerBookingItem {
       specialNote: json['special_note'] as String?,
       cancelReason: json['cancel_reason'] as String?,
       addons: BookingAddonLine.listFrom(json['addons']),
+      contactPhone: json['contact_phone'] as String?,
+      depositStatus: json['deposit_status'] as String? ?? 'unpaid',
     );
   }
 }

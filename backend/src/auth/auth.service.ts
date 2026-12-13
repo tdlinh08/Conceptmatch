@@ -362,6 +362,7 @@ export class AuthService {
         role: user.role,
         avatar_url: user.avatar_url,
         has_password: user.password_hash !== null,
+        phone: user.phone,
       },
     };
   }

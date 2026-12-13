@@ -1,4 +1,5 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
+import { normalizePhone, VN_PHONE_REGEX } from '../../common/phone';
 import {
   ArrayMaxSize,
   IsArray,
@@ -7,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -40,6 +42,15 @@ export class CreateBookingDto {
   @IsString()
   @MaxLength(500)
   special_note?: string;
+
+  // SĐT liên hệ để studio gọi khi cần (bắt buộc từ 13/12/2026). Được lưu luôn vào hồ sơ
+  // khách để lần sau app tự điền.
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? normalizePhone(value) : value,
+  )
+  @IsString({ message: 'Vui lòng nhập số điện thoại' })
+  @Matches(VN_PHONE_REGEX, { message: 'Số điện thoại không hợp lệ (vd 0901234567)' })
+  contact_phone: string;
 
   // Dịch vụ thêm (thợ ảnh / trang điểm), tối đa 1 dịch vụ mỗi vai trò
   @IsOptional()

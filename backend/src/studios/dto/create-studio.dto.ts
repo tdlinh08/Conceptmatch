@@ -49,6 +49,24 @@ export class CreateStudioDto {
   @MaxLength(20)
   phone: string;
 
+  // ---- Tài khoản nhận cọc (mô phỏng chuyển khoản, 13/12/2026). Không bắt buộc. ----
+  // bank_code: mã ngân hàng theo VietQR (vd VCB, MB, TCB, ACB, BIDV) để app tạo mã QR.
+  // Gửi chuỗi rỗng "" để xoá.
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  bank_code?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{0,30}$/, { message: 'Số tài khoản chỉ gồm chữ số' })
+  bank_account_no?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  bank_account_name?: string;
+
   // ---- Giờ hoạt động (mặc định 08:00–22:00). Studio mở 24/7: "00:00" – "24:00" ----
   @IsOptional()
   @Matches(HHMM, { message: 'open_time phải dạng HH:mm, vd 08:00' })

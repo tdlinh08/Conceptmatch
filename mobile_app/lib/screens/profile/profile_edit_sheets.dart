@@ -155,6 +155,93 @@ class _EditNameSheetState extends State<_EditNameSheet> {
 }
 
 // =============================================================================
+// 1b. Số điện thoại liên hệ (13/12/2026)
+// =============================================================================
+
+/// Trả về true nếu đã lưu số điện thoại.
+Future<bool?> showEditPhoneSheet(BuildContext context) =>
+    _showSheet<bool>(context, const _EditPhoneSheet());
+
+class _EditPhoneSheet extends StatefulWidget {
+  const _EditPhoneSheet();
+
+  @override
+  State<_EditPhoneSheet> createState() => _EditPhoneSheetState();
+}
+
+class _EditPhoneSheetState extends State<_EditPhoneSheet> {
+  static final _phoneRegex = RegExp(r'^(\+84|0)\d{9,10}$');
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: context.read<AuthProvider>().currentUser?.phone ?? '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  static String _clean(String v) => v.replaceAll(RegExp(r'[\s.\-()]'), '');
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final error = await context.read<AuthProvider>().updatePhone(_clean(_controller.text));
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _saving = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _SheetFrame(
+      title: 'Số điện thoại',
+      children: [
+        Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _controller,
+            autofocus: true,
+            enabled: !_saving,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _save(),
+            decoration: InputDecoration(
+              labelText: 'Số điện thoại',
+              hintText: '0901234567',
+              helperText: 'Studio gọi số này khi cần xác nhận lịch chụp.',
+              errorText: _error,
+            ),
+            validator: (v) => _phoneRegex.hasMatch(_clean(v ?? ''))
+                ? null
+                : 'Số điện thoại chưa đúng (vd 0901234567)',
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: _saving ? null : _save, child: _buttonChild(_saving, 'Lưu')),
+      ],
+    );
+  }
+}
+
+// =============================================================================
 // 2. Đổi mật khẩu
 // =============================================================================
 

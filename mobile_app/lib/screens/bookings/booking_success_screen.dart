@@ -3,6 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/booking_models.dart';
 import '../main/main_shell.dart';
+import 'booking_detail_screen.dart';
 
 /// Màn báo đặt lịch thành công. Đơn mới luôn ở trạng thái "Chờ xác nhận"
 /// (pending) cho tới khi chủ studio duyệt.
@@ -131,16 +132,36 @@ class BookingSuccessScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 28),
-            // Về khung chính rồi mở thẳng tab Lịch hẹn để theo dõi đơn vừa đặt
+            // Bước tiếp theo: chuyển cọc (mô phỏng) trong Chi tiết lịch hẹn
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfacePink,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                'Bước tiếp theo: chuyển khoản cọc ${Formatters.vnd(booking.depositAmount)} cho studio '
+                'theo hướng dẫn trong Chi tiết lịch hẹn.',
+                style: const TextStyle(fontSize: 13.5, height: 1.5, color: AppColors.textTitle),
+              ),
+            ),
+            const SizedBox(height: 16),
             FilledButton(
+              onPressed: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => BookingDetailScreen(bookingId: booking.id)),
+              ),
+              child: const Text('Xem hướng dẫn chuyển cọc'),
+            ),
+            const SizedBox(height: 10),
+            // Về khung chính rồi mở thẳng tab Lịch hẹn để theo dõi đơn vừa đặt
+            OutlinedButton(
               onPressed: () {
                 Navigator.of(context).popUntil((route) => route.isFirst);
                 MainShell.tabRequest.value = MainShell.tabBookings;
               },
               child: const Text('Xem lịch hẹn của tôi'),
             ),
-            const SizedBox(height: 10),
-            OutlinedButton(
+            TextButton(
               onPressed: () {
                 Navigator.of(context).popUntil((route) => route.isFirst);
                 MainShell.tabRequest.value = MainShell.tabHome;

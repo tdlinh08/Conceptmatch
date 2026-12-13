@@ -43,6 +43,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       // Bổ sung để GET /auth/me trả đủ thông tin hồ sơ cho app.
       avatar_url: user.avatar_url,
       has_password: user.password_hash !== null,
+      phone: user.phone,
     };
   }
 }

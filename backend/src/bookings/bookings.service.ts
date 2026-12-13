@@ -29,6 +29,27 @@ import {
   roleBusyRanges,
 } from '../studios/staff-rules';
 
+/**
+ * Khách tự huỷ (13/12/2026): đơn "Chờ xác nhận" huỷ lúc nào cũng được; đơn "Đã xác nhận"
+ * chỉ huỷ được nếu còn ít nhất CANCEL_MIN_HOURS giờ trước giờ chụp (mặc định 24, đổi qua .env).
+ */
+export function cancelMinHours(): number {
+  const v = Number(process.env.CANCEL_MIN_HOURS);
+  return Number.isFinite(v) && v >= 0 ? v : 24;
+}
+
+/** Hạn chót khách được tự huỷ 1 đơn (null = không còn được tự huỷ theo trạng thái). */
+export function cancelDeadline(status: BookingStatus, startTime: Date): Date | null {
+  if (status === 'pending') return startTime;
+  if (status === 'confirmed') return new Date(startTime.getTime() - cancelMinHours() * 3600_000);
+  return null;
+}
+
+export function canCustomerCancel(status: BookingStatus, startTime: Date, now = new Date()) {
+  const deadline = cancelDeadline(status, startTime);
+  return deadline !== null && now < deadline;
+}
+
 const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
   'pending',
   'confirmed',
@@ -78,6 +99,10 @@ const BOOKING_ADDON_SELECT = {
 type BookingAddonRow = Prisma.BookingAddonGetPayload<{
   select: typeof BOOKING_ADDON_SELECT;
 }>;
+/** Nội dung chuyển khoản cọc: "HP" + 8 ký tự đầu mã đơn, in hoa (vd HP3F2A9C1B). */
+export const transferNote = (bookingId: string) =>
+  `HP${bookingId.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+
 const toAddonLine = (l: BookingAddonRow) => ({
   ...l,
   unit_price: Number(l.unit_price),
@@ -229,6 +254,7 @@ export class BookingsService {
           total_amount: quote.total_amount,
           deposit_amount: quote.deposit_amount,
           special_note: dto.special_note,
+          contact_phone: dto.contact_phone,
           addons: { create: addonLines },
         },
         include: { addons: { select: BOOKING_ADDON_SELECT } },
@@ -236,9 +262,10 @@ export class BookingsService {
       return { ...created, addons: created.addons.map(toAddonLine) };
     });
 
-    // Báo chủ studio có đơn mới
-    const customer = await this.prisma.user.findUnique({
+    // Lưu SĐT vào hồ sơ để lần đặt sau app tự điền; đồng thời lấy tên để báo chủ studio
+    const customer = await this.prisma.user.update({
       where: { id: userId },
+      data: { phone: dto.contact_phone },
       select: { full_name: true },
     });
     await this.notifications.notify({
@@ -299,6 +326,8 @@ export class BookingsService {
         total_amount: b.total_amount,
         deposit_amount: b.deposit_amount,
         status: b.status,
+        deposit_status: b.deposit_status,
+        can_cancel: canCustomerCancel(b.status, b.start_time),
         has_review: b.review !== null,
         addons: b.addons.map(toAddonLine),
         created_at: b.created_at,
@@ -369,6 +398,8 @@ export class BookingsService {
         status: b.status,
         special_note: b.special_note,
         cancel_reason: b.cancel_reason,
+        contact_phone: b.contact_phone,
+        deposit_status: b.deposit_status,
         addons: b.addons.map(toAddonLine),
         created_at: b.created_at,
       })),
@@ -392,6 +423,9 @@ export class BookingsService {
             district: true,
             phone: true,
             owner_id: true,
+            bank_code: true,
+            bank_account_no: true,
+            bank_account_name: true,
             images: {
               where: { is_cover: true },
               take: 1,
@@ -435,6 +469,16 @@ export class BookingsService {
       addons_amount: money(booking.addons_amount),
       total_amount: Number(booking.total_amount),
       deposit_amount: Number(booking.deposit_amount),
+      // Cọc mô phỏng chuyển khoản + quy định tự huỷ (13/12/2026)
+      contact_phone: booking.contact_phone,
+      deposit_status: booking.deposit_status,
+      deposit_claimed_at: booking.deposit_claimed_at,
+      deposit_received_at: booking.deposit_received_at,
+      // Mã chuyển khoản để studio đối chiếu sao kê: "HP" + 8 ký tự đầu mã đơn
+      transfer_note: transferNote(booking.id),
+      can_cancel: canCustomerCancel(booking.status, booking.start_time),
+      cancel_deadline: cancelDeadline(booking.status, booking.start_time),
+      cancel_min_hours: cancelMinHours(),
       // Chọn từng trường, KHÔNG trả owner_id ra ngoài
       studio: {
         id: booking.studio.id,
@@ -443,6 +487,9 @@ export class BookingsService {
         district: booking.studio.district,
         phone: booking.studio.phone,
         cover_image: booking.studio.images[0]?.url ?? null,
+        bank_code: booking.studio.bank_code,
+        bank_account_no: booking.studio.bank_account_no,
+        bank_account_name: booking.studio.bank_account_name,
       },
       set: booking.set,
       customer: booking.user,
@@ -648,14 +695,23 @@ export class BookingsService {
     if (booking.user_id !== userId) {
       throw new ForbiddenException('Không phải chủ booking');
     }
-    if (booking.status !== 'pending') {
-      throw new ConflictException('Không thể huỷ booking đã xác nhận');
+    if (!canCustomerCancel(booking.status, booking.start_time)) {
+      throw new ConflictException(
+        booking.status === 'confirmed'
+          ? `Chỉ tự huỷ được lịch đã xác nhận trước giờ chụp ít nhất ${cancelMinHours()} giờ. Vui lòng nhắn tin với studio.`
+          : 'Lịch này không thể huỷ nữa',
+      );
     }
 
-    await this.prisma.booking.update({
-      where: { id },
-      data: { status: 'cancelled' },
+    // Có điều kiện theo trạng thái vừa đọc: nếu studio vừa đổi trạng thái cùng lúc
+    // thì không ghi đè (count = 0).
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id, status: booking.status },
+      data: { status: 'cancelled', cancel_reason: 'Khách tự huỷ' },
     });
+    if (count === 0) {
+      throw new ConflictException('Trạng thái lịch vừa thay đổi, vui lòng tải lại');
+    }
 
     // Đẩy thông báo real-time cho chủ studio biết khách vừa huỷ booking.
     this.chatGateway.emitBookingStatusChanged(booking.studio.owner_id, {
@@ -667,10 +723,88 @@ export class BookingsService {
       recipientId: booking.studio.owner_id,
       type: 'booking_cancelled',
       title: `Khách huỷ lịch tại ${booking.studio.name}`,
-      body: `${booking.user.full_name} đã huỷ ${booking.set.name} lúc ${shortTime(booking.start_time)}. Khung giờ đã được mở lại.`,
+      body:
+        `${booking.user.full_name} đã huỷ ${booking.set.name} lúc ${shortTime(booking.start_time)}. Khung giờ đã được mở lại.` +
+        (booking.deposit_status !== 'unpaid'
+          ? ' Khách đã báo chuyển cọc — vui lòng liên hệ khách để hoàn cọc theo chính sách của studio.'
+          : ''),
       refId: booking.id,
     });
 
     return { message: 'Đã huỷ đặt lịch thành công' };
+  }
+
+  // ===========================================================================
+  // CỌC — MÔ PHỎNG CHUYỂN KHOẢN (13/12/2026). Không có cổng thanh toán thật:
+  // khách tự chuyển khoản theo thông tin studio rồi bấm "Tôi đã chuyển khoản",
+  // chủ studio kiểm tra tài khoản ngân hàng rồi bấm "Đã nhận cọc".
+  // ===========================================================================
+
+  /** Khách báo đã chuyển cọc (đơn đang chờ xác nhận hoặc đã xác nhận). */
+  async claimDeposit(id: string, userId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id },
+      include: {
+        studio: { select: { owner_id: true, name: true } },
+        user: { select: { full_name: true } },
+      },
+    });
+    if (!booking) throw new NotFoundException('Booking không tồn tại');
+    if (booking.user_id !== userId) throw new ForbiddenException('Không phải chủ booking');
+    if (!['pending', 'confirmed'].includes(booking.status)) {
+      throw new ConflictException('Lịch này không còn nhận cọc');
+    }
+    if (booking.deposit_status !== 'unpaid') {
+      return { deposit_status: booking.deposit_status }; // bấm lại: không làm gì thêm
+    }
+
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id, deposit_status: 'unpaid' },
+      data: { deposit_status: 'claimed', deposit_claimed_at: new Date() },
+    });
+    if (count > 0) {
+      await this.notifications.notify({
+        recipientId: booking.studio.owner_id,
+        type: 'deposit_claimed',
+        title: `Khách báo đã chuyển cọc · ${booking.studio.name}`,
+        body:
+          `${booking.user.full_name} báo đã chuyển ${Number(booking.deposit_amount).toLocaleString('vi-VN')}đ ` +
+          `(nội dung ${transferNote(booking.id)}) cho lịch ${shortTime(booking.start_time)}. ` +
+          'Kiểm tra tài khoản rồi bấm "Đã nhận cọc".',
+        refId: booking.id,
+      });
+    }
+    return { deposit_status: 'claimed' as const };
+  }
+
+  /** Chủ studio xác nhận đã nhận được tiền cọc. */
+  async markDepositReceived(id: string, ownerId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id },
+      include: { studio: { select: { owner_id: true, name: true } } },
+    });
+    if (!booking) throw new NotFoundException('Booking không tồn tại');
+    if (booking.studio.owner_id !== ownerId) {
+      throw new ForbiddenException('Không phải studio của bạn');
+    }
+    if (['cancelled', 'rejected', 'expired'].includes(booking.status)) {
+      throw new ConflictException('Lịch đã huỷ, không ghi nhận cọc');
+    }
+    if (booking.deposit_status === 'received') {
+      return { deposit_status: 'received' as const };
+    }
+
+    await this.prisma.booking.update({
+      where: { id },
+      data: { deposit_status: 'received', deposit_received_at: new Date() },
+    });
+    await this.notifications.notify({
+      recipientId: booking.user_id,
+      type: 'deposit_received',
+      title: `${booking.studio.name} đã nhận tiền cọc`,
+      body: `Studio xác nhận đã nhận ${Number(booking.deposit_amount).toLocaleString('vi-VN')}đ tiền cọc cho lịch ${shortTime(booking.start_time)}.`,
+      refId: booking.id,
+    });
+    return { deposit_status: 'received' as const };
   }
 }

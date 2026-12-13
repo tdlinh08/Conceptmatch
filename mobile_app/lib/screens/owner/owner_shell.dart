@@ -51,7 +51,8 @@ class _OwnerShellState extends State<OwnerShell> {
     // Có đơn mới / khách huỷ đơn -> cập nhật Lịch đặt và số đơn chờ ngay.
     _bookingSub = RealtimeClient().bookingChanged.listen((_) => _refreshBookings());
     _notificationSub = RealtimeClient().notifications.listen((n) {
-      if ((n['type'] as String? ?? '').startsWith('booking_')) _refreshBookings();
+      final type = n['type'] as String? ?? '';
+      if (type.startsWith('booking_') || type.startsWith('deposit_')) _refreshBookings();
     });
   }
 

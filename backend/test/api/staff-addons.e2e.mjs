@@ -74,7 +74,7 @@ r = await call('GET', `/studios/${sid}/availability?date=${D1}&package_id=${pkgA
 ok(r.status === 200, 'gửi trùng mã dịch vụ được gộp lại');
 
 console.log('3. Hết thợ thì không đặt được dù phòng trống');
-r = await call('POST', '/bookings', khach, { package_id: pkgA, start_time: iso(D1, '09:00'), num_people: 2, addon_ids: [PH] });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgA, start_time: iso(D1, '09:00'), num_people: 2, addon_ids: [PH] });
 ok(r.status === 201 && Number(r.data.total_amount) === 700000 && Number(r.data.deposit_amount) === 210000, 'đặt Set A 09:00 + thợ ảnh: 700.000đ, cọc 210.000đ', JSON.stringify(r.data).slice(0, 300));
 ok(r.data.addons?.length === 1 && r.data.addons[0].staff === null && r.data.addons[0].quantity === 2, 'đơn lưu dịch vụ (2 giờ), chưa phân công thợ');
 const bA9 = r.data.id;
@@ -82,9 +82,9 @@ r = await call('GET', `/studios/${sid}/availability?date=${D1}&package_id=${pkgB
 ok(starts(r)[0] === '11:00', 'Set B + thợ ảnh: 08:00–10:30 bị ẩn (thợ duy nhất bận 9–11)', starts(r).slice(0, 4).join(' '));
 r = await call('GET', `/studios/${sid}/availability?date=${D1}&package_id=${pkgB}`, null);
 ok(starts(r)[0] === '08:00', 'Set B không thuê thợ: vẫn đặt được từ 08:00');
-r = await call('POST', '/bookings', khach, { package_id: pkgB, start_time: iso(D1, '10:00'), num_people: 2, addon_ids: [PH] });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgB, start_time: iso(D1, '10:00'), num_people: 2, addon_ids: [PH] });
 ok(r.status === 409 && /thợ ảnh/.test(r.data.message), 'Set B 10:00 + thợ ảnh → 409 hết thợ ảnh', JSON.stringify(r.data));
-r = await call('POST', '/bookings', khach, { package_id: pkgB, start_time: iso(D1, '10:00'), num_people: 2 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgB, start_time: iso(D1, '10:00'), num_people: 2 });
 ok(r.status === 201, 'Set B 10:00 không thợ → đặt được');
 
 console.log('4. Thêm thợ → tăng sức chứa');
@@ -92,7 +92,7 @@ r = await call('POST', `/studios/${sid}/staff`, owner, { full_name: 'Chi', role:
 const chi = r.data.id;
 r = await call('GET', `/studios/${sid}/availability?date=${D1}&package_id=${pkgB}&addon_ids=${PH}`, null);
 ok(starts(r).includes('08:00'), 'có 2 thợ ảnh → Set B 08:00 + thợ ảnh hiện lại');
-r = await call('POST', '/bookings', khach, { package_id: pkgB, start_time: iso(D1, '08:00'), num_people: 2, addon_ids: [PH] });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgB, start_time: iso(D1, '08:00'), num_people: 2, addon_ids: [PH] });
 ok(r.status === 201, 'đặt Set B 08:00 + thợ ảnh');
 const bB8 = r.data.id;
 
@@ -126,7 +126,7 @@ await call('PUT', `/studios/${sid}/staff/${chi}`, owner, { is_active: false });
 r = await call('GET', `/studios/${sid}`, null);
 ok(r.data.staff_counts.photographer === 1, 'Chi nghỉ → còn 1 thợ ảnh');
 const reqs = [pkgA, pkgA, pkgB, pkgB].map((p) =>
-  call('POST', '/bookings', khach, { package_id: p, start_time: iso(D2, '14:00'), num_people: 2, addon_ids: [PH] }));
+  call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: p, start_time: iso(D2, '14:00'), num_people: 2, addon_ids: [PH] }));
 const res = await Promise.all(reqs);
 const codes = res.map((x) => x.status).sort();
 ok(codes.filter((c) => c === 201).length === 1 && codes.filter((c) => c === 409).length === 3, `4 yêu cầu (2 set) cùng 14:00 + thợ ảnh → đúng 1 thành công: [${codes}]`);

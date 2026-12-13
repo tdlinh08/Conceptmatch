@@ -67,7 +67,18 @@ class BookingsProvider extends ChangeNotifier {
     }
   }
 
-  /// Khách huỷ đơn đang "Chờ xác nhận" (DELETE /bookings/:id).
+  /// Khách báo "Tôi đã chuyển khoản cọc" (PATCH /bookings/:id/deposit-claim).
+  /// Mô phỏng: không có cổng thanh toán, studio tự kiểm tra tài khoản rồi xác nhận.
+  Future<void> claimDeposit(String bookingId) async {
+    try {
+      await _apiClient.dio.patch('/bookings/$bookingId/deposit-claim');
+    } on DioException catch (e) {
+      throw _toBookingException(e);
+    }
+    if (_loadedOnce) fetchMyBookings();
+  }
+
+  /// Khách huỷ đơn: đang "Chờ xác nhận", hoặc "Đã xác nhận" mà còn >= 24 giờ (DELETE /bookings/:id).
   Future<void> cancelBooking(String bookingId) async {
     try {
       await _apiClient.dio.delete('/bookings/$bookingId');
@@ -133,6 +144,7 @@ class BookingsProvider extends ChangeNotifier {
     required DateTime date,
     required String startTime,
     required int numPeople,
+    required String contactPhone,
     List<String> addonIds = const [],
     String? note,
   }) async {
@@ -144,6 +156,7 @@ class BookingsProvider extends ChangeNotifier {
           // Không kèm múi giờ: backend hiểu theo giờ địa phương của máy chủ (VN)
           'start_time': '${formatApiDate(date)}T$startTime:00',
           'num_people': numPeople,
+          'contact_phone': contactPhone,
           if (addonIds.isNotEmpty) 'addon_ids': addonIds,
           if (note != null && note.trim().isNotEmpty) 'special_note': note.trim(),
         },

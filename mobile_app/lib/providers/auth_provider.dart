@@ -134,6 +134,26 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Đổi số điện thoại liên hệ (PATCH /users/me/phone). Trả về null nếu thành công.
+  Future<String?> updatePhone(String phone) async {
+    try {
+      final response = await _apiClient.dio.patch('/users/me/phone', data: {'phone': phone});
+      currentUser = UserModel.fromJson(response.data as Map<String, dynamic>);
+      notifyListeners();
+      return null;
+    } on DioException catch (e) {
+      return _extractErrorMessage(e);
+    }
+  }
+
+  /// Sau khi đặt lịch: backend đã lưu SĐT vào hồ sơ -> cập nhật tại chỗ, không gọi lại API.
+  void rememberPhone(String phone) {
+    final u = currentUser;
+    if (u == null || u.phone == phone) return;
+    currentUser = u.copyWithPhone(phone);
+    notifyListeners();
+  }
+
   Future<String?> changePassword({
     required String currentPassword,
     required String newPassword,

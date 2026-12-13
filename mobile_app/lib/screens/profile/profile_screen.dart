@@ -52,6 +52,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (ok == true && mounted) _toast('Đã cập nhật họ tên');
   }
 
+  Future<void> _editPhone() async {
+    final ok = await showEditPhoneSheet(context);
+    if (ok == true && mounted) _toast('Đã cập nhật số điện thoại');
+  }
+
   Future<void> _changePassword() async {
     final ok = await showChangePasswordSheet(context);
     if (ok == true && mounted) _toast('Đã đổi mật khẩu');
@@ -201,6 +206,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: 'Họ và tên',
                   value: user?.fullName,
                   onTap: _editName,
+                ),
+                // SĐT liên hệ (13/12/2026): studio gọi khi cần; tự điền khi đặt lịch
+                _MenuRow(
+                  icon: Icons.call_outlined,
+                  label: 'Số điện thoại',
+                  value: (user?.phone ?? '').isEmpty ? 'Chưa có' : user!.phone,
+                  onTap: _editPhone,
                 ),
                 _MenuRow(
                   icon: Icons.account_circle_outlined,

@@ -7,6 +7,7 @@ export interface AuthenticatedUser {
   full_name: string;
   avatar_url: string | null;
   has_password: boolean;
+  phone: string | null; // SĐT liên hệ (13/12/2026)
 }
 
 /**

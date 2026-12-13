@@ -129,6 +129,16 @@ class OwnerBookingsProvider extends ChangeNotifier {
     refreshAll(); // không chờ: danh sách cập nhật nền
   }
 
+  /// Chủ studio xác nhận đã nhận tiền cọc (mô phỏng chuyển khoản, 13/12/2026).
+  Future<void> markDepositReceived(String id) async {
+    try {
+      await _api.dio.patch('/bookings/$id/deposit-received');
+    } catch (e) {
+      throw OwnerActionException(apiErrorMessage(e, fallback: 'Không ghi nhận được cọc'));
+    }
+    refreshAll();
+  }
+
   void reset() {
     studioId = null;
     for (final t in OwnerBookingTab.values) {

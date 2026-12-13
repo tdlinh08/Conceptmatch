@@ -28,6 +28,10 @@ class _StudioFormScreenState extends State<StudioFormScreen> {
   late final TextEditingController _description;
   late final TextEditingController _eveningPct;
   late final TextEditingController _weekendPct;
+  // Tài khoản nhận cọc (13/12/2026)
+  late final TextEditingController _bankCode;
+  late final TextEditingController _bankNo;
+  late final TextEditingController _bankName;
 
   String? _district;
   late String _open;
@@ -49,6 +53,9 @@ class _StudioFormScreenState extends State<StudioFormScreen> {
     _description = TextEditingController(text: s?.description ?? '');
     _eveningPct = TextEditingController(text: '${s?.eveningSurchargePct ?? 0}');
     _weekendPct = TextEditingController(text: '${s?.weekendSurchargePct ?? 0}');
+    _bankCode = TextEditingController(text: s?.bankCode ?? '');
+    _bankNo = TextEditingController(text: s?.bankAccountNo ?? '');
+    _bankName = TextEditingController(text: s?.bankAccountName ?? '');
     _district = s?.district;
     if (s != null && s.hasLocation) _pin = LatLng(s.latitude!, s.longitude!);
     _open24h = s?.isOpen24h ?? false;
@@ -64,7 +71,10 @@ class _StudioFormScreenState extends State<StudioFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _address, _phone, _description, _eveningPct, _weekendPct]) {
+    for (final c in [
+      _name, _address, _phone, _description, _eveningPct, _weekendPct, //
+      _bankCode, _bankNo, _bankName,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -138,6 +148,9 @@ class _StudioFormScreenState extends State<StudioFormScreen> {
       weekendSurchargePct: _pct(_weekendPct),
       latitude: _pin?.latitude,
       longitude: _pin?.longitude,
+      bankCode: _bankCode.text.trim().toUpperCase(),
+      bankAccountNo: _bankNo.text.replaceAll(RegExp(r'\s'), ''),
+      bankAccountName: _bankName.text.trim().toUpperCase(),
     );
 
     setState(() => _saving = true);
@@ -341,6 +354,54 @@ class _StudioFormScreenState extends State<StudioFormScreen> {
             ),
             const SizedBox(height: 14),
             _PctField(controller: _weekendPct, label: 'Phụ thu cuối tuần'),
+
+            const _Section('Tài khoản nhận cọc'),
+            const Text(
+              'Khách chuyển khoản cọc 30% vào tài khoản này (mô phỏng, app không trừ tiền). '
+              'Nhập mã ngân hàng theo VietQR (vd VCB, MB, TCB, ACB, BIDV) để app hiện mã QR cho khách. '
+              'Để trống nếu chưa muốn nhận cọc qua app.',
+              style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.textBody),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                SizedBox(
+                  width: 120,
+                  child: TextFormField(
+                    controller: _bankCode,
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 20,
+                    decoration: const InputDecoration(labelText: 'Ngân hàng', hintText: 'VCB', counterText: ''),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: _bankNo,
+                    keyboardType: TextInputType.number,
+                    maxLength: 30,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(labelText: 'Số tài khoản', counterText: ''),
+                    validator: (v) {
+                      final hasNo = (v ?? '').trim().isNotEmpty;
+                      if (!hasNo && _bankCode.text.trim().isNotEmpty) return 'Nhập số tài khoản';
+                      return null;
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _bankName,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: 100,
+              decoration: const InputDecoration(
+                labelText: 'Tên chủ tài khoản',
+                hintText: 'NGUYEN VAN A',
+                counterText: '',
+              ),
+            ),
             const SizedBox(height: 28),
             FilledButton(
               onPressed: _saving ? null : _submit,

@@ -116,24 +116,24 @@ r = await call('GET', `/studios/${studioId}/availability?date=${WED}&package_id=
 ok(r.status === 400, 'xem giá 7 người (> tối đa) → 400');
 
 console.log('8. Đặt lịch');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '09:00'), num_people: 4, special_note: 'mang 2 váy' });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '09:00'), num_people: 4, special_note: 'mang 2 váy' });
 ok(r.status === 201 && Number(r.data.total_amount) === 400000 && Number(r.data.deposit_amount) === 120000, 'đặt 09:00 4 người: 400.000đ, cọc 120.000đ', JSON.stringify(r.data));
 ok(r.data.package_name === 'Gói 2 tiếng' && r.data.num_people === 4 && new Date(r.data.end_time).getHours() === 11, 'lưu tên gói, số người, kết thúc 11:00');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '10:00'), num_people: 2, total_amount: 1 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '10:00'), num_people: 2, total_amount: 1 });
 ok(r.status === 400, 'gửi kèm giá (total_amount) bị từ chối — app không được tự đặt giá');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '10:00'), num_people: 2 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '10:00'), num_people: 2 });
 ok(r.status === 409, 'trùng lịch 10:00 → 409');
-r = await call('POST', '/bookings', khach, { package_id: hourPkgId, start_time: iso(WED, '10:30'), num_people: 1 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: hourPkgId, start_time: iso(WED, '10:30'), num_people: 1 });
 ok(r.status === 409, 'gói khác nhưng CÙNG set vẫn bị chặn trùng lịch');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '11:15'), num_people: 2 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '11:15'), num_people: 2 });
 ok(r.status === 400, 'giờ lệch lưới 30 phút → 400');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '17:00'), num_people: 2 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '17:00'), num_people: 2 });
 ok(r.status === 400, 'kết thúc sau giờ đóng cửa → 400');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '12:00'), num_people: 9 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '12:00'), num_people: 9 });
 ok(r.status === 400, 'quá số người tối đa → 400');
-r = await call('POST', '/bookings', khach, { package_id: pkgId, start_time: '2026-01-05T09:00:00', num_people: 2 });
+r = await call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: '2026-01-05T09:00:00', num_people: 2 });
 ok(r.status === 400, 'thời điểm quá khứ → 400');
-r = await call('POST', '/bookings', owner, { package_id: pkgId, start_time: iso(WED, '12:00'), num_people: 2 });
+r = await call('POST', '/bookings', owner, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '12:00'), num_people: 2 });
 ok(r.status === 403, 'chủ studio không đặt lịch được');
 
 r = await call('GET', `/studios/${studioId}/availability?date=${WED}&package_id=${hourPkgId}`, null);
@@ -142,7 +142,7 @@ ok(!starts.includes('08:30') && starts.includes('08:00') && !starts.includes('10
 
 console.log('9. Chống trùng lịch khi 6 người đặt cùng lúc');
 const results = await Promise.all(Array.from({ length: 6 }, () =>
-  call('POST', '/bookings', khach, { package_id: pkgId, start_time: iso(WED, '13:00'), num_people: 2 })));
+  call('POST', '/bookings', khach, { contact_phone: '0901234567', package_id: pkgId, start_time: iso(WED, '13:00'), num_people: 2 })));
 const codes = results.map((x) => x.status).sort();
 ok(codes.filter((c) => c === 201).length === 1 && codes.filter((c) => c === 409).length === 5, `đúng 1 thành công, 5 bị 409: [${codes}]`);
 

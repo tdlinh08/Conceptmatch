@@ -13,7 +13,7 @@ const setId = (await call('POST', `/studios/${sid}/sets`, owner, { name: 'Set', 
 const pkg = (await call('POST', `/studios/${sid}/sets/${setId}/packages`, owner, { name: 'G', duration_minutes: 60, price: 200000, included_people: 2, max_people: 4 })).data.id;
 await call('PATCH', `/admin/studios/${sid}/approve`, admin);
 const rv = async (t, h, stars, comment) => {
-  const id = (await call('POST', '/bookings', t, { package_id: pkg, start_time: `2026-12-22T${h}:00:00`, num_people: 2 })).data.id;
+  const id = (await call('POST', '/bookings', t, { contact_phone: '0901234567', package_id: pkg, start_time: `2026-12-22T${h}:00:00`, num_people: 2 })).data.id;
   for (const st of ['confirmed', 'checked_in', 'completed']) await call('PATCH', `/bookings/${id}/status`, owner, { status: st });
   return (await call('POST', '/reviews', t, { booking_id: id, stars, comment })).data.id;
 };

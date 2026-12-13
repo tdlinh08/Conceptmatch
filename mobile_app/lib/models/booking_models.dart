@@ -162,6 +162,10 @@ class BookingSummary {
   final bool hasReview;
   final DateTime createdAt;
 
+  /// Backend tính sẵn theo quy định tự huỷ (chờ xác nhận, hoặc đã xác nhận và còn >= 24 giờ)
+  final bool cancellable;
+  final String depositStatus; // xem DepositStatus
+
   BookingSummary({
     required this.id,
     required this.studioId,
@@ -178,6 +182,8 @@ class BookingSummary {
     required this.status,
     required this.hasReview,
     required this.createdAt,
+    this.cancellable = false,
+    this.depositStatus = DepositStatus.unpaid,
   });
 
   bool get _isActive => const ['pending', 'confirmed', 'checked_in'].contains(status);
@@ -199,8 +205,10 @@ class BookingSummary {
   /// Bị huỷ (khách tự huỷ, studio từ chối, hoặc hệ thống tự huỷ vì studio không xác nhận kịp).
   bool get isCancelled => const ['cancelled', 'rejected', 'expired'].contains(status);
 
-  /// Backend chỉ cho khách huỷ khi đơn còn "Chờ xác nhận".
-  bool get canCancel => status == 'pending';
+  /// Theo quy định backend (13/12/2026): đơn chờ xác nhận, hoặc đã xác nhận và còn
+  /// ít nhất 24 giờ trước giờ chụp. Kiểm tra thêm trạng thái vì sau khi huỷ app chỉ
+  /// đổi status tại chỗ (copyWith) chứ chưa tải lại.
+  bool get canCancel => cancellable && (status == 'pending' || status == 'confirmed');
 
   /// Chỉ đơn đã hoàn thành và chưa đánh giá mới được đánh giá.
   bool get canReview => status == 'completed' && !hasReview;
@@ -236,6 +244,8 @@ class BookingSummary {
         status: status ?? this.status,
         hasReview: hasReview ?? this.hasReview,
         createdAt: createdAt,
+        cancellable: cancellable,
+        depositStatus: depositStatus,
       );
 
   factory BookingSummary.fromJson(Map<String, dynamic> json) {
@@ -256,6 +266,9 @@ class BookingSummary {
       status: json['status'] as String,
       hasReview: json['has_review'] as bool? ?? false,
       createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      // Backend cũ chưa có can_cancel -> quy định cũ: chỉ huỷ khi đang chờ xác nhận
+      cancellable: json['can_cancel'] as bool? ?? (json['status'] == 'pending'),
+      depositStatus: json['deposit_status'] as String? ?? DepositStatus.unpaid,
     );
   }
 }
@@ -299,6 +312,25 @@ class BookingDetail {
   final String? customerEmail;
   final String? customerAvatar;
 
+  // ---- 13/12/2026: SĐT liên hệ, cọc mô phỏng chuyển khoản, quy định tự huỷ ----
+  final String? contactPhone;
+
+  /// unpaid (chưa chuyển) · claimed (khách báo đã chuyển) · received (studio đã nhận)
+  final String depositStatus;
+  final DateTime? depositClaimedAt;
+  final DateTime? depositReceivedAt;
+
+  /// Nội dung chuyển khoản để studio đối chiếu: "HP3F2A9C1B"
+  final String transferNote;
+  final bool canCancel;
+  final DateTime? cancelDeadline;
+  final int cancelMinHours;
+
+  /// Tài khoản nhận cọc của studio (null = studio chưa khai báo)
+  final String? bankCode;
+  final String? bankAccountNo;
+  final String? bankAccountName;
+
   BookingDetail({
     required this.id,
     required this.status,
@@ -330,9 +362,26 @@ class BookingDetail {
     this.customerName,
     this.customerEmail,
     this.customerAvatar,
+    this.contactPhone,
+    this.depositStatus = DepositStatus.unpaid,
+    this.depositClaimedAt,
+    this.depositReceivedAt,
+    this.transferNote = '',
+    this.canCancel = false,
+    this.cancelDeadline,
+    this.cancelMinHours = 24,
+    this.bankCode,
+    this.bankAccountNo,
+    this.bankAccountName,
   });
 
   bool get hasReview => reviewStars != null;
+
+  bool get hasBankAccount => (bankAccountNo ?? '').isNotEmpty;
+
+  /// Đơn còn nhận cọc (chờ xác nhận hoặc đã xác nhận) và khách chưa báo chuyển
+  bool get canClaimDeposit =>
+      (status == 'pending' || status == 'confirmed') && depositStatus == DepositStatus.unpaid;
 
   /// 8 ký tự đầu của mã đơn, viết hoa — đủ để khách đọc cho studio khi cần.
   String get shortCode => id.replaceAll('-', '').substring(0, 8).toUpperCase();
@@ -374,6 +423,33 @@ class BookingDetail {
       customerAvatar: ApiConstants.mediaUrl(
         (json['customer'] as Map<String, dynamic>?)?['avatar_url'] as String?,
       ),
+      contactPhone: json['contact_phone'] as String?,
+      depositStatus: json['deposit_status'] as String? ?? DepositStatus.unpaid,
+      depositClaimedAt: _dateOrNull(json['deposit_claimed_at']),
+      depositReceivedAt: _dateOrNull(json['deposit_received_at']),
+      transferNote: json['transfer_note'] as String? ?? '',
+      canCancel: json['can_cancel'] as bool? ?? false,
+      cancelDeadline: _dateOrNull(json['cancel_deadline']),
+      cancelMinHours: json['cancel_min_hours'] as int? ?? 24,
+      bankCode: studio['bank_code'] as String?,
+      bankAccountNo: studio['bank_account_no'] as String?,
+      bankAccountName: studio['bank_account_name'] as String?,
     );
   }
+}
+
+DateTime? _dateOrNull(Object? v) => v is String ? DateTime.parse(v).toLocal() : null;
+
+/// Trạng thái cọc (mô phỏng chuyển khoản, 13/12/2026)
+class DepositStatus {
+  DepositStatus._();
+  static const unpaid = 'unpaid';
+  static const claimed = 'claimed';
+  static const received = 'received';
+
+  static String label(String s) => switch (s) {
+        claimed => 'Đã báo chuyển cọc, chờ studio xác nhận',
+        received => 'Studio đã nhận cọc',
+        _ => 'Chưa chuyển cọc',
+      };
 }

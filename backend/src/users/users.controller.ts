@@ -14,6 +14,7 @@ import { mkdirSync } from 'fs';
 import { extname } from 'path';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { UsersService, AVATAR_DIR } from './users.service';
+import { UpdatePhoneDto } from './dto/update-phone.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 
@@ -31,6 +32,12 @@ export class UsersController {
   @Patch()
   updateProfile(@CurrentUser('id') userId: string, @Body() dto: UpdateProfileDto) {
     return this.usersService.updateProfile(userId, dto);
+  }
+
+  // SĐT liên hệ của khách (13/12/2026). Đặt lịch cũng tự lưu số này.
+  @Patch('phone')
+  updatePhone(@CurrentUser('id') userId: string, @Body() dto: UpdatePhoneDto) {
+    return this.usersService.updatePhone(userId, dto.phone);
   }
 
   @Patch('password')

@@ -12,6 +12,9 @@ class UserModel {
   /// false = tài khoản đăng nhập bằng Google, không có mật khẩu để đổi.
   final bool hasPassword;
 
+  /// SĐT liên hệ (13/12/2026). Lưu tự động sau lần đặt lịch đầu tiên.
+  final String? phone;
+
   UserModel({
     required this.id,
     required this.fullName,
@@ -19,7 +22,19 @@ class UserModel {
     required this.role,
     this.avatarUrl,
     this.hasPassword = true,
+    this.phone,
   });
+
+  /// Cập nhật SĐT tại chỗ (sau khi đặt lịch, backend đã lưu số này vào hồ sơ)
+  UserModel copyWithPhone(String? phone) => UserModel(
+        id: id,
+        fullName: fullName,
+        email: email,
+        role: role,
+        avatarUrl: avatarUrl,
+        hasPassword: hasPassword,
+        phone: phone,
+      );
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -29,6 +44,7 @@ class UserModel {
       role: json['role'] as String,
       avatarUrl: json['avatar_url'] as String?,
       hasPassword: json['has_password'] as bool? ?? true,
+      phone: json['phone'] as String?,
     );
   }
 }

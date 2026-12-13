@@ -10,6 +10,7 @@ import '../../providers/owner_studios_provider.dart';
 import '../bookings/widgets/booking_status_badge.dart';
 import 'widgets/owner_ui.dart';
 import '../report/report_sheet.dart';
+import '../../core/utils/phone_launcher.dart';
 
 /// Chi tiết 1 đơn phía chủ studio + các nút xử lý theo trạng thái:
 /// Chờ xác nhận -> Xác nhận (chọn thợ nếu có dịch vụ) / Từ chối (kèm lý do);
@@ -41,6 +42,38 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
       if (mounted) setState(() => _b = b);
     } on OwnerActionException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  /// Chủ studio đã kiểm tra tài khoản ngân hàng -> bấm "Đã nhận cọc" (13/12/2026).
+  Future<void> _markDepositReceived() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Đã nhận tiền cọc?'),
+        content: Text(
+          'Xác nhận tài khoản đã nhận ${Formatters.vnd(_b!.depositAmount)} với nội dung '
+          '${_b!.transferNote}. Khách sẽ nhận được thông báo.',
+          style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Chưa')),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Đã nhận')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await context.read<OwnerBookingsProvider>().markDepositReceived(widget.bookingId);
+      await _load();
+      if (mounted) showToast(context, 'Đã ghi nhận tiền cọc');
+    } on OwnerActionException catch (e) {
+      if (mounted) showToast(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -216,6 +249,32 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
           title: 'Khách hàng',
           children: [
             _Row(Icons.person_outline_rounded, b.customerName ?? 'Khách'),
+            // SĐT khách nhập khi đặt (13/12/2026) -> bấm để gọi
+            if ((b.contactPhone ?? '').isNotEmpty)
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () async {
+                  final called = await callPhone(b.contactPhone!);
+                  if (!called && context.mounted) showToast(context, 'Máy này không gọi được: ${b.contactPhone}');
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.call_outlined, size: 18, color: AppColors.accentText),
+                      const SizedBox(width: 10),
+                      Text(
+                        b.contactPhone!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if ((b.customerEmail ?? '').isNotEmpty) _Row(Icons.mail_outline_rounded, b.customerEmail!),
             if ((b.specialNote ?? '').trim().isNotEmpty)
               _Row(Icons.sticky_note_2_outlined, 'Ghi chú: ${b.specialNote!.trim()}'),
@@ -260,6 +319,32 @@ class _OwnerBookingDetailScreenState extends State<OwnerBookingDetailScreen> {
             const Divider(height: 20),
             _Money('Tổng', b.totalAmount, bold: true),
             _Money('Đặt cọc (30%)', b.depositAmount),
+            const SizedBox(height: 10),
+            // Trạng thái cọc (mô phỏng chuyển khoản)
+            _Row(
+              b.depositStatus == DepositStatus.received
+                  ? Icons.verified_rounded
+                  : b.depositStatus == DepositStatus.claimed
+                      ? Icons.hourglass_top_rounded
+                      : Icons.account_balance_outlined,
+              b.depositStatus == DepositStatus.claimed
+                  ? 'Khách báo đã chuyển cọc (nội dung ${b.transferNote}) — kiểm tra tài khoản'
+                  : b.depositStatus == DepositStatus.received
+                      ? 'Đã nhận cọc'
+                      : 'Khách chưa chuyển cọc (nội dung chuyển khoản: ${b.transferNote})',
+            ),
+            if (b.depositStatus != DepositStatus.received &&
+                !const ['cancelled', 'rejected', 'expired'].contains(b.status)) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : _markDepositReceived,
+                  icon: const Icon(Icons.check_rounded, size: 18),
+                  label: const Text('Đã nhận cọc'),
+                ),
+              ),
+            ],
           ],
         ),
         if (b.hasReview)

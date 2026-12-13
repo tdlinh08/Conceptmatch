@@ -59,7 +59,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         title: const Text('Huỷ lịch này?'),
         content: Text(
           'Lịch tại ${booking.studioName} lúc ${_timeRange(booking)}, ${_dateLabel(booking.startTime)} sẽ bị huỷ. '
-          'Bạn không thể hoàn tác.',
+          'Bạn không thể hoàn tác.'
+          '${booking.depositStatus != DepositStatus.unpaid ? '\n\nBạn đã chuyển cọc: hãy nhắn tin với studio để được hoàn cọc theo chính sách của studio.' : ''}',
           style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
         ),
         actions: [

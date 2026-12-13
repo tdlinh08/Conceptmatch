@@ -5,6 +5,7 @@ import { join } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { normalizePhone } from '../common/phone';
 
 const BCRYPT_COST = 12; // giống AuthService
 
@@ -24,6 +25,7 @@ export class UsersService {
     role: string;
     avatar_url: string | null;
     password_hash: string | null;
+    phone: string | null;
   }) {
     return {
       id: user.id,
@@ -33,6 +35,7 @@ export class UsersService {
       avatar_url: user.avatar_url,
       // Tài khoản đăng nhập bằng Google không có mật khẩu -> app ẩn nút "Đổi mật khẩu".
       has_password: user.password_hash !== null,
+      phone: user.phone,
     };
   }
 
@@ -40,6 +43,15 @@ export class UsersService {
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: { full_name: dto.full_name.trim() },
+    });
+    return this.toProfile(user);
+  }
+
+  /** Lưu số điện thoại liên hệ (đã chuẩn hoá ở DTO). */
+  async updatePhone(userId: string, phone: string) {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { phone: normalizePhone(phone) },
     });
     return this.toProfile(user);
   }

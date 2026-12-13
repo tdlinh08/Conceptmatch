@@ -343,6 +343,14 @@ class _BookingCard extends StatelessWidget {
                     ],
                   ),
                 ],
+                // Cọc (mô phỏng chuyển khoản): khách báo đã chuyển -> nhắc chủ kiểm tra tài khoản
+                if (b.depositNeedsCheck || b.depositStatus == 'received') ...[
+                  const SizedBox(height: 6),
+                  _Chip(
+                    b.depositNeedsCheck ? 'Khách báo đã chuyển cọc — kiểm tra' : 'Đã nhận cọc',
+                    warn: b.depositNeedsCheck,
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [

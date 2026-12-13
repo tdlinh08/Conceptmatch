@@ -72,6 +72,25 @@ export class BookingsController {
     return this.bookingsService.updateStatus(id, ownerId, dto);
   }
 
+  // Cọc mô phỏng chuyển khoản (13/12/2026)
+  @Roles('user')
+  @Patch(':id/deposit-claim')
+  claimDeposit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.bookingsService.claimDeposit(id, userId);
+  }
+
+  @Roles('studio_owner')
+  @Patch(':id/deposit-received')
+  markDepositReceived(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') ownerId: string,
+  ) {
+    return this.bookingsService.markDepositReceived(id, ownerId);
+  }
+
   @Roles('user')
   @Delete(':id')
   remove(
