@@ -33,6 +33,15 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
   String? _error;
   bool _aiDown = false; // 503: AI service không phản hồi -> gợi ý tìm bằng từ khoá
 
+  // Lọc kết quả ngay trên máy (13/12/2026): theo quận và mức giá thấp nhất
+  String? _district;
+  double? _maxPrice;
+  static const _priceSteps = [500000.0, 1000000.0, 2000000.0];
+
+  bool _passFilter(VisualMatch m) =>
+      (_district == null || m.district == _district) &&
+      (_maxPrice == null || (m.minPrice != null && m.minPrice! <= _maxPrice!));
+
   Future<void> _pick(ImageSource source) async {
     try {
       final x = await ImagePicker().pickImage(
@@ -65,6 +74,8 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
       _error = null;
       _aiDown = false;
       _results = null;
+      _district = null;
+      _maxPrice = null;
     });
     try {
       final lower = path.toLowerCase();
@@ -263,7 +274,30 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
               ),
             ),
           )
-        else if (results != null)
+        else if (results != null) ...[
+          SliverToBoxAdapter(child: _buildFilters(results)),
+          if (!results.any(_passFilter))
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Không có bối cảnh nào hợp bộ lọc.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textBody),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _district = null;
+                        _maxPrice = null;
+                      }),
+                      child: const Text('Bỏ lọc'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             sliver: SliverGrid(
@@ -274,17 +308,56 @@ class _VisualSearchScreenState extends State<VisualSearchScreen> {
                 childAspectRatio: 0.66,
               ),
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _MatchCard(
-                  match: results[i],
-                  rank: i + 1,
-                  busy: _openingSetId == results[i].setId,
-                  onTap: () => _open(results[i]),
-                ),
-                childCount: results.length,
+                (context, i) {
+                  final shown = results.where(_passFilter).toList();
+                  final m = shown[i];
+                  return _MatchCard(
+                    match: m,
+                    rank: results.indexOf(m) + 1, // giữ hạng gốc theo độ giống
+                    busy: _openingSetId == m.setId,
+                    onTap: () => _open(m),
+                  );
+                },
+                childCount: results.where(_passFilter).length,
               ),
             ),
           ),
+        ],
       ],
+    );
+  }
+
+  /// Hàng chip lọc: quận (lấy từ chính kết quả) + mức giá thấp nhất.
+  Widget _buildFilters(List<VisualMatch> results) {
+    if (results.length < 2) return const SizedBox.shrink();
+    final districts = results.map((m) => m.district).toSet().toList()..sort();
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          if (districts.length > 1)
+            for (final d in districts)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(d),
+                  selected: _district == d,
+                  onSelected: (on) => setState(() => _district = on ? d : null),
+                ),
+              ),
+          for (final p in _priceSteps)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text('Dưới ${Formatters.vnd(p)}'),
+                selected: _maxPrice == p,
+                onSelected: (on) => setState(() => _maxPrice = on ? p : null),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

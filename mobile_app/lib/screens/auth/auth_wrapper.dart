@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/network/realtime_client.dart';
@@ -11,6 +13,12 @@ import '../owner/owner_shell.dart';
 import '../admin/admin_shell.dart';
 import '../chat/conversations_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../../core/widgets/in_app_banner.dart';
+import '../../models/notification_model.dart';
+import '../../models/chat_models.dart';
+import '../chat/chat_screen.dart';
+import '../bookings/booking_detail_screen.dart';
+import '../owner/owner_booking_detail_screen.dart';
 
 /// Widget gốc quyết định hiển thị màn hình nào dựa theo trạng thái đăng nhập.
 /// Đặt làm `home` của MaterialApp thay vì chỉ định thẳng LoginScreen, để tự
@@ -33,6 +41,10 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   /// đóng các màn Đăng nhập / Đăng ký đang mở (khách vãng lai đăng nhập giữa chừng).
   AuthStatus? _lastStatus;
 
+  // Banner trong app khi có tin nhắn / thông báo mới lúc app đang mở (13/12/2026)
+  StreamSubscription<Map<String, dynamic>>? _messageBannerSub;
+  StreamSubscription<Map<String, dynamic>>? _notificationBannerSub;
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +58,7 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _stopBanners();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -70,14 +83,65 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
       if (!mounted) return;
       final chat = context.read<ChatProvider>();
       if (id == null) {
+        _stopBanners();
         RealtimeClient().disconnect();
         chat.reset();
       } else {
         RealtimeClient().connect();
         chat.start(id);
+        _startBanners(isOwner: user!.role == 'studio_owner');
         // Thông báo đẩy: gửi token của máy lên backend (28/11/2026)
         PushMessaging.registerForUser(onOpen: _openFromPush);
       }
+    });
+  }
+
+  void _stopBanners() {
+    _messageBannerSub?.cancel();
+    _notificationBannerSub?.cancel();
+    _messageBannerSub = null;
+    _notificationBannerSub = null;
+    InAppBanner.hide();
+  }
+
+  void _startBanners({required bool isOwner}) {
+    _stopBanners();
+    final chat = context.read<ChatProvider>();
+
+    _messageBannerSub = RealtimeClient().messages.listen((m) {
+      final conversationId = m['conversation_id'] as String?;
+      // Tin của chính mình, hoặc đang mở đúng khung chat đó -> không cần banner
+      if (m['sender_id'] == chat.myId || conversationId == chat.activeId) return;
+      ConversationSummary? conv;
+      for (final c in chat.conversations) {
+        if (c.id == conversationId) conv = c;
+      }
+      final found = conv; // biến final để dùng trong hàm bấm banner
+      InAppBanner.show(
+        icon: Icons.chat_bubble_outline_rounded,
+        title: found?.partnerName ?? 'Tin nhắn mới',
+        body: m['content'] as String? ?? '',
+        onTap: () => appNavigatorKey.currentState?.push(MaterialPageRoute(
+          builder: (_) => found != null ? ChatScreen(conversation: found) : const ConversationsScreen(),
+        )),
+      );
+    });
+
+    _notificationBannerSub = RealtimeClient().notifications.listen((data) {
+      final n = AppNotification.fromJson(data);
+      InAppBanner.show(
+        icon: Icons.notifications_none_rounded,
+        title: n.title,
+        body: n.body,
+        onTap: () {
+          final Widget screen = !n.opensBooking
+              ? const NotificationsScreen()
+              : isOwner
+                  ? OwnerBookingDetailScreen(bookingId: n.refId!)
+                  : BookingDetailScreen(bookingId: n.refId!);
+          appNavigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => screen));
+        },
+      );
     });
   }
 

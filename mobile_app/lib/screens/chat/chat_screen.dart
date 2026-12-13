@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/chat_models.dart';
 import '../../providers/chat_provider.dart';
 import 'chat_avatar.dart';
+import '../studios/studio_detail_screen.dart';
 
 /// Màn trò chuyện 1–1 giữa khách và studio.
 /// Tin mới nhất ở dưới cùng; kéo lên đầu để tải tin cũ hơn. Tin mới đến qua socket.
@@ -108,7 +109,15 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
-        title: Row(
+        // Khách bấm tên studio -> mở trang studio (xem bối cảnh, giá, đặt lịch)
+        title: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: c.isOwnerView
+              ? null
+              : () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => StudioDetailScreen(studioId: c.studioId)),
+                  ),
+          child: Row(
           children: [
             ChatAvatar(name: c.partnerName, url: c.partnerAvatar, size: 38),
             const SizedBox(width: 10),
@@ -123,15 +132,19 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    c.isOwnerView ? 'Khách hỏi ${c.studioName}' : 'Studio',
+                    c.isOwnerView ? 'Khách hỏi ${c.studioName}' : 'Xem trang studio ›',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textFaint),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: c.isOwnerView ? AppColors.textFaint : AppColors.accentText,
+                    ),
                   ),
                 ],
               ),
             ),
           ],
+        ),
         ),
       ),
       body: Column(
