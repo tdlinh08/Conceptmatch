@@ -40,15 +40,7 @@ class AdminPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.6,
-                              color: AppColors.textTitle,
-                            ),
-                          ),
+                          Text(title, style: AppFonts.title(28)), // Lora — đồng bộ thiết kế mới
                           if (subtitle != null)
                             Text(
                               subtitle!,
@@ -122,9 +114,9 @@ class StatCard extends StatelessWidget {
                     value,
                     maxLines: 1,
                     style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w300, // số nét mảnh theo thiết kế
+                      letterSpacing: -0.8,
                       color: AppColors.textTitle,
                     ),
                   ),
@@ -186,14 +178,7 @@ class AdminCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    title!,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textTitle,
-                    ),
-                  ),
+                  child: Text(title!, style: AppFonts.title(18)),
                 ),
                 ?trailing,
               ],

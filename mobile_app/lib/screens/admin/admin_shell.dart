@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/owner_studios_provider.dart' show OwnerActionException;
 import 'admin_audit_page.dart';
 import 'admin_bookings_page.dart';
 import 'admin_dashboard_page.dart';
@@ -64,6 +65,39 @@ class _AdminShellState extends State<AdminShell> {
     }
   }
 
+  /// Mã hoá lại ảnh mọi bối cảnh đang hoạt động bằng CLIP (cần AI service đang chạy).
+  Future<void> _reindexAi() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final provider = context.read<AdminProvider>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Dựng lại chỉ mục AI?'),
+        content: const Text(
+          'Mã hoá lại ảnh của mọi bối cảnh đang hoạt động để tìm kiếm bằng ảnh. '
+          'Cần AI service đang chạy; có thể mất vài phút nếu nhiều ảnh.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Huỷ')),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Bắt đầu')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    messenger.showSnackBar(const SnackBar(content: Text('Đang mã hoá ảnh, vui lòng chờ…')));
+    try {
+      final r = await provider.reindexAi();
+      messenger.showSnackBar(SnackBar(
+        content: Text(r.warnings.isEmpty
+            ? 'Xong: ${r.sets} bối cảnh đã có dữ liệu AI'
+            : 'Xong ${r.sets} bối cảnh, ${r.warnings.length} cảnh báo: ${r.warnings.first}'),
+        duration: const Duration(seconds: 6),
+      ));
+    } on OwnerActionException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   Future<void> _logout() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -115,64 +149,21 @@ class _AdminShellState extends State<AdminShell> {
     return LayoutBuilder(
       builder: (context, c) {
         if (c.maxWidth >= 800) {
-          // ---- Máy tính / máy tính bảng ngang ----
+          // ---- Máy tính: thanh bên trái DÀI HẾT TRANG theo thiết kế 26/11/2026 ----
           return Scaffold(
             body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NavigationRail(
-                  extended: c.maxWidth >= 1200,
-                  selectedIndex: _index,
-                  onDestinationSelected: _select,
-                  backgroundColor: AppColors.surface,
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Column(
-                      children: [
-                        Image.asset('assets/images/logo.png', width: 40, height: 40),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Quản trị',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textTitle),
-                        ),
-                      ],
-                    ),
-                  ),
-                  trailing: Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (c.maxWidth >= 1200 && user != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Text(
-                                  user.fullName,
-                                  style: const TextStyle(fontSize: 12, color: AppColors.textFaint),
-                                ),
-                              ),
-                            IconButton(
-                              tooltip: 'Đăng xuất',
-                              onPressed: _logout,
-                              icon: const Icon(Icons.logout_rounded),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  destinations: [
-                    for (final (icon, selected, label) in items)
-                      NavigationRailDestination(
-                        icon: icon,
-                        selectedIcon: selected,
-                        label: Text(label),
-                      ),
-                  ],
+                _Sidebar(
+                  index: _index,
+                  pendingStudios: pending,
+                  pendingReports: reports,
+                  userName: user?.fullName ?? 'Quản trị viên',
+                  userEmail: user?.email ?? '',
+                  onSelect: _select,
+                  onReindex: _reindexAi,
+                  onLogout: _logout,
                 ),
-                const VerticalDivider(width: 1),
                 Expanded(child: body),
               ],
             ),
@@ -214,6 +205,270 @@ class _AdminShellState extends State<AdminShell> {
           body: body,
         );
       },
+    );
+  }
+}
+
+
+/// Thanh bên trái của web quản trị: logo, 7 mục có số chờ xử lý, thẻ Chỉ mục AI, tài khoản.
+class _Sidebar extends StatelessWidget {
+  final int index;
+  final int pendingStudios;
+  final int pendingReports;
+  final String userName;
+  final String userEmail;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onReindex;
+  final VoidCallback onLogout;
+
+  const _Sidebar({
+    required this.index,
+    required this.pendingStudios,
+    required this.pendingReports,
+    required this.userName,
+    required this.userEmail,
+    required this.onSelect,
+    required this.onReindex,
+    required this.onLogout,
+  });
+
+  static const _bg = Color(0xFFF1EEEA); // đậm hơn nền trang một chút
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (Icons.dashboard_outlined, 'Tổng quan', 0, false),
+      (Icons.insights_outlined, 'Thống kê', 0, false),
+      (Icons.storefront_outlined, 'Studio', pendingStudios, false),
+      (Icons.receipt_long_outlined, 'Đơn đặt', 0, false),
+      (Icons.people_alt_outlined, 'Người dùng', 0, false),
+      (Icons.flag_outlined, 'Báo cáo vi phạm', pendingReports, true),
+      (Icons.history_rounded, 'Nhật ký', 0, false),
+    ];
+    final initials = userName.trim().isEmpty
+        ? 'QT'
+        : userName.trim().split(RegExp(r'\s+')).map((w) => w[0]).take(2).join().toUpperCase();
+
+    return Container(
+      width: 248,
+      decoration: const BoxDecoration(
+        color: _bg,
+        border: Border(right: BorderSide(color: AppColors.outline)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Logo
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 18),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset('assets/images/logo.png', width: 38, height: 38),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        const TextSpan(
+                          children: [
+                            TextSpan(text: 'Hanoi '),
+                            TextSpan(text: 'Photobooth', style: TextStyle(fontStyle: FontStyle.italic)),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.title(17),
+                      ),
+                      const Text(
+                        'Trang quản trị',
+                        style: TextStyle(fontSize: 11.5, color: AppColors.textFaint),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Text('QUẢN LÝ', style: AppFonts.eyebrow()),
+          ),
+          for (var i = 0; i < items.length; i++)
+            _SideItem(
+              icon: items[i].$1,
+              label: items[i].$2,
+              badge: items[i].$3,
+              warn: items[i].$4,
+              selected: index == i,
+              onTap: () => onSelect(i),
+            ),
+          const Spacer(),
+          // Thẻ Chỉ mục AI
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.auto_awesome, size: 17, color: AppColors.nightPlum),
+                    const SizedBox(width: 7),
+                    Text('Chỉ mục AI', style: AppFonts.title(15)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Mã hoá ảnh bối cảnh bằng CLIP để khách tìm studio bằng hình ảnh.',
+                  style: TextStyle(fontSize: 11.5, height: 1.4, color: AppColors.textBody),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onReindex,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: const TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  child: const Text('Dựng lại chỉ mục'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Tài khoản + đăng xuất
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 17,
+                backgroundColor: AppColors.textTitle,
+                child: Text(
+                  initials,
+                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Colors.white),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      userName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      userEmail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textFaint),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Đăng xuất',
+                onPressed: onLogout,
+                icon: const Icon(Icons.logout_rounded, size: 19, color: AppColors.textBody),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int badge;
+  final bool warn; // số màu đỏ gạch (báo cáo vi phạm)
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SideItem({
+    required this.icon,
+    required this.label,
+    required this.badge,
+    required this.warn,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.textTitle : AppColors.textBody;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: badge > 0 ? '$label, $badge chờ xử lý' : label,
+        excludeSemantics: true,
+        child: Material(
+          color: selected ? AppColors.surface : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: selected ? const BorderSide(color: AppColors.outline) : BorderSide.none,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: SizedBox(
+              height: 42,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 19, color: color),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: color,
+                          fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (badge > 0)
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 20),
+                        height: 20,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: warn ? const Color(0xFFB4533E) : AppColors.nightPlum,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$badge',
+                          style: const TextStyle(fontSize: 11, color: Colors.white, height: 1),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

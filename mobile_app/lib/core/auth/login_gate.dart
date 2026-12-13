@@ -28,6 +28,7 @@ class LoginGate {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 480), // bản web: bảng không trải hết chiều ngang
       builder: (sheetContext) => _LoginPromptSheet(message: message),
     );
     return false;
@@ -137,14 +138,25 @@ class GuestTabPlaceholder extends StatelessWidget {
               style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textBody),
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => LoginGate.openLogin(context),
-              child: const Text('Đăng nhập'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => LoginGate.openRegister(context),
-              child: const Text('Tạo tài khoản mới'),
+            // Nút gọn, nằm giữa (bản web không kéo dài hết màn hình)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton(
+                      onPressed: () => LoginGate.openLogin(context),
+                      child: const Text('Đăng nhập'),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton(
+                      onPressed: () => LoginGate.openRegister(context),
+                      child: const Text('Tạo tài khoản mới'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

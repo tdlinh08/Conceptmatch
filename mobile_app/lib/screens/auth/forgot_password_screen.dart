@@ -118,7 +118,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: _codeSent ? _buildStep2() : _buildStep1(),
+          child: Center(
+            // Bản web: form không kéo dài hết màn hình
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: _codeSent ? _buildStep2() : _buildStep1(),
+            ),
+          ),
         ),
       ),
     );

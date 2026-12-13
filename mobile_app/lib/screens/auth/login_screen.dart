@@ -80,7 +80,11 @@ class _LoginScreenState extends State<LoginScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, // vuốt để ẩn bàn phím
-            child: Form(
+            child: Center(
+              // Bản web / máy tính bảng: form không kéo dài hết màn hình
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
               key: _formKey,
               child: AutofillGroup(
                 child: Column(
@@ -185,6 +189,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
               ),
             ),
           ),

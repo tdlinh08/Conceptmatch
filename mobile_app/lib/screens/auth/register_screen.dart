@@ -72,7 +72,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Form(
+            child: Center(
+              // Bản web / máy tính bảng: form không kéo dài hết màn hình
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
               key: _formKey,
               child: AutofillGroup(
                 child: Column(
@@ -209,6 +213,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ],
                 ),
+              ),
+            ),
               ),
             ),
           ),
